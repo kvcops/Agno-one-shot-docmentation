@@ -1,0 +1,4900 @@
+Getting Started
+Introduction
+Build agents and workflows to automate intelligent work.
+
+Phidata is now Agno! We’ve moved! Check out our new home at Agno AGI
+​
+What is Phidata?
+Phidata is a framework for building multi-modal agents and workflows.
+Build agents with memory, knowledge, tools and reasoning.
+Build teams of agents that can work together to solve problems.
+Interact with your agents and workflows using a beautiful Agent UI.
+​
+Key Features
+Simple & Elegant
+Powerful & Flexible
+Multi-Modal by default
+Multi-Agent orchestration
+A beautiful Agent UI to chat with your agents
+Agentic RAG built-in
+Structured outputs
+Reasoning built-in
+Monitoring & Debugging built-in
+​
+Install
+
+Copy
+
+Ask AI
+pip install -U phidata
+​
+Simple & Elegant
+Phidata Agents are simple and elegant, resulting in minimal, beautiful code.
+For example, you can create a web search agent in 10 lines of code.
+web_search.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.tools.duckduckgo import DuckDuckGo
+
+web_agent = Agent(
+    name="Web Agent",
+    model=OpenAIChat(id="gpt-4o"),
+    tools=[DuckDuckGo()],
+    instructions=["Always include sources"],
+    show_tool_calls=True,
+    markdown=True,
+)
+web_agent.print_response("Tell me about OpenAI Sora?", stream=True)
+​
+Setup
+1
+Setup your virtual environment
+
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+python3 -m venv ~/.venvs/aienv
+source ~/.venvs/aienv/bin/activate
+2
+Install libraries
+
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+pip install -U phidata openai duckduckgo-search
+3
+Export your OpenAI key
+
+Phidata works with most model providers but for these examples let’s use OpenAI.
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+export OPENAI_API_KEY=sk-***
+You can get an API key from here.
+4
+Run the agent
+
+
+Copy
+
+Ask AI
+python web_search.py
+​
+Powerful & Flexible
+Phidata agents can use multiple tools and follow instructions to achieve complex tasks.
+For example, you can create a finance agent with tools to query financial data.
+1
+Create a finance agent
+
+finance_agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.tools.yfinance import YFinanceTools
+
+finance_agent = Agent(
+    name="Finance Agent",
+    model=OpenAIChat(id="gpt-4o"),
+    tools=[YFinanceTools(stock_price=True, analyst_recommendations=True, company_info=True, company_news=True)],
+    instructions=["Use tables to display data"],
+    show_tool_calls=True,
+    markdown=True,
+)
+finance_agent.print_response("Summarize analyst recommendations for NVDA", stream=True)
+2
+Run the agent
+
+Install libraries
+
+Copy
+
+Ask AI
+pip install yfinance
+Run the agent
+
+Copy
+
+Ask AI
+python finance_agent.py
+​
+Multi-Modal by default
+Phidata agents support text, images, audio and video.
+For example, you can create an image agent that can understand images and make tool calls as needed
+1
+Create an image agent
+
+image_agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.tools.duckduckgo import DuckDuckGo
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    tools=[DuckDuckGo()],
+    markdown=True,
+)
+
+agent.print_response(
+    "Tell me about this image and give me the latest news about it.",
+    images=["https://upload.wikimedia.org/wikipedia/commons/b/bf/Krakow_-_Kosciol_Mariacki.jpg"],
+    stream=True,
+)
+2
+Run the agent
+
+
+Copy
+
+Ask AI
+python image_agent.py
+​
+Multi-Agent orchestration
+Phidata agents can work together as a team to achieve complex tasks.
+1
+Create an agent team
+
+agent_team.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.tools.duckduckgo import DuckDuckGo
+from phi.tools.yfinance import YFinanceTools
+
+web_agent = Agent(
+    name="Web Agent",
+    role="Search the web for information",
+    model=OpenAIChat(id="gpt-4o"),
+    tools=[DuckDuckGo()],
+    instructions=["Always include sources"],
+    show_tool_calls=True,
+    markdown=True,
+)
+
+finance_agent = Agent(
+    name="Finance Agent",
+    role="Get financial data",
+    model=OpenAIChat(id="gpt-4o"),
+    tools=[YFinanceTools(stock_price=True, analyst_recommendations=True, company_info=True)],
+    instructions=["Use tables to display data"],
+    show_tool_calls=True,
+    markdown=True,
+)
+
+agent_team = Agent(
+    team=[web_agent, finance_agent],
+    instructions=["Always include sources", "Use tables to display data"],
+    show_tool_calls=True,
+    markdown=True,
+)
+
+agent_team.print_response("Summarize analyst recommendations and share the latest news for NVDA", stream=True)
+2
+Run the agent team
+
+Run the agent team
+
+Copy
+
+Ask AI
+python agent_team.py
+
+
+
+
+
+
+
+Getting Started
+Agent UI
+Phidata provides a beautiful Agent UI for interacting with your agents.
+
+
+Agent Playground
+
+No data is sent to phidata, all agent sessions are stored locally in a sqlite database.
+Let’s take it for a spin, create a file playground.py
+playground.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.storage.agent.sqlite import SqlAgentStorage
+from phi.tools.duckduckgo import DuckDuckGo
+from phi.tools.yfinance import YFinanceTools
+from phi.playground import Playground, serve_playground_app
+
+web_agent = Agent(
+    name="Web Agent",
+    model=OpenAIChat(id="gpt-4o"),
+    tools=[DuckDuckGo()],
+    instructions=["Always include sources"],
+    storage=SqlAgentStorage(table_name="web_agent", db_file="agents.db"),
+    add_history_to_messages=True,
+    markdown=True,
+)
+
+finance_agent = Agent(
+    name="Finance Agent",
+    model=OpenAIChat(id="gpt-4o"),
+    tools=[YFinanceTools(stock_price=True, analyst_recommendations=True, company_info=True, company_news=True)],
+    instructions=["Use tables to display data"],
+    storage=SqlAgentStorage(table_name="finance_agent", db_file="agents.db"),
+    add_history_to_messages=True,
+    markdown=True,
+)
+
+app = Playground(agents=[finance_agent, web_agent]).get_app()
+
+if __name__ == "__main__":
+    serve_playground_app("playground:app", reload=True)
+Make sure the serve_playground_app() points to the file that contains your Playground app.
+​
+Authenticate with phidata
+Authenticate with phidata by running the following command:
+
+Copy
+
+Ask AI
+phi auth
+or by exporting the PHI_API_KEY for your workspace from phidata.app
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+export PHI_API_KEY=phi-***
+​
+Run the playground
+Install dependencies and run the Agent Playground:
+
+Copy
+
+Ask AI
+pip install 'fastapi[standard]' sqlalchemy
+
+python playground.py
+​
+View the playground
+Open the link provided or navigate to http://phidata.app/playground (login required)
+Select the localhost:7777 endpoint and start chatting with your agents!
+
+
+
+Getting Started
+Examples
+​
+Research Agent
+Let’s build a research agent to generate a report using Exa.
+1
+Create a research agent
+
+research_agent.py
+
+Copy
+
+Ask AI
+from textwrap import dedent
+from datetime import datetime
+
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.tools.exa import ExaTools
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    tools=[ExaTools(start_published_date=datetime.now().strftime("%Y-%m-%d"), type="keyword")],
+    description="You are an advanced AI researcher writing a report on a topic.",
+    instructions=[
+        "For the provided topic, run 3 different searches.",
+        "Read the results carefully and prepare a NYT worthy report.",
+        "Focus on facts and make sure to provide references.",
+    ],
+    expected_output=dedent("""\
+    An engaging, informative, and well-structured report in markdown format:
+
+    ## Engaging Report Title
+
+    ### Overview
+    {give a brief introduction of the report and why the user should read this report}
+    {make this section engaging and create a hook for the reader}
+
+    ### Section 1
+    {break the report into sections}
+    {provide details/facts/processes in this section}
+
+    ... more sections as necessary...
+
+    ### Takeaways
+    {provide key takeaways from the article}
+
+    ### References
+    - [Reference 1](link)
+    - [Reference 2](link)
+    - [Reference 3](link)
+
+    - published on {date} in dd/mm/yyyy
+    """),
+    markdown=True,
+    show_tool_calls=True,
+    add_datetime_to_instructions=True,
+    save_response_to_file="tmp/{message}.md",
+)
+agent.print_response("Simulation theory", stream=True)
+2
+Run the agent
+
+Install libraries
+
+Copy
+
+Ask AI
+pip install openai exa-py phidata
+Run the agent
+
+Copy
+
+Ask AI
+python research_agent.py
+View the report
+
+Copy
+
+Ask AI
+cat tmp/Simulation theory.md
+​
+Agentic RAG
+We were the first to pioneer Agentic RAG using our Auto-RAG paradigm. With Agentic RAG (or auto-rag), the Agent can search its knowledge base (vector db) for the specific information it needs to achieve its task, instead of always inserting the “context” into the prompt.
+This saves tokens and improves response quality.
+1
+Create a RAG agent
+
+rag_agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.embedder.openai import OpenAIEmbedder
+from phi.knowledge.pdf import PDFUrlKnowledgeBase
+from phi.vectordb.lancedb import LanceDb, SearchType
+
+# Create a knowledge base from a PDF
+knowledge_base = PDFUrlKnowledgeBase(
+    urls=["https://phi-public.s3.amazonaws.com/recipes/ThaiRecipes.pdf"],
+    # Use LanceDB as the vector database
+    vector_db=LanceDb(
+        table_name="recipes",
+        uri="tmp/lancedb",
+        search_type=SearchType.vector,
+        embedder=OpenAIEmbedder(model="text-embedding-3-small"),
+    ),
+)
+# Comment out after first run as the knowledge base is loaded
+knowledge_base.load()
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    # Add the knowledge base to the agent
+    knowledge=knowledge_base,
+    show_tool_calls=True,
+    markdown=True,
+)
+agent.print_response("How do I make chicken and galangal in coconut milk soup", stream=True)
+2
+Run the agent
+
+Install libraries
+
+Copy
+
+Ask AI
+pip install lancedb tantivy pypdf sqlalchemy
+Run the agent
+
+Copy
+
+Ask AI
+python rag_agent.py
+​
+Structured Outputs
+Agents can return their output in a structured format as a Pydantic model.
+Create a file structured_output.py
+1
+Create a structured output agent
+
+structured_output.py
+
+Copy
+
+Ask AI
+from typing import List
+from pydantic import BaseModel, Field
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+
+# Define a Pydantic model to enforce the structure of the output
+class MovieScript(BaseModel):
+    setting: str = Field(..., description="Provide a nice setting for a blockbuster movie.")
+    ending: str = Field(..., description="Ending of the movie. If not available, provide a happy ending.")
+    genre: str = Field(..., description="Genre of the movie. If not available, select action, thriller or romantic comedy.")
+    name: str = Field(..., description="Give a name to this movie")
+    characters: List[str] = Field(..., description="Name of characters for this movie.")
+    storyline: str = Field(..., description="3 sentence storyline for the movie. Make it exciting!")
+
+# Agent that uses JSON mode
+json_mode_agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    description="You write movie scripts.",
+    response_model=MovieScript,
+)
+# Agent that uses structured outputs
+structured_output_agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    description="You write movie scripts.",
+    response_model=MovieScript,
+    structured_outputs=True,
+)
+
+json_mode_agent.print_response("New York")
+structured_output_agent.print_response("New York")
+2
+Run the agent
+
+
+Copy
+
+Ask AI
+python structured_output.py
+​
+Reasoning Agent
+Reasoning is an experimental feature that helps agents work through a problem step-by-step, backtracking and correcting as needed.
+1
+Create a reasoning agent
+
+reasoning_agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+
+task = (
+    "Three missionaries and three cannibals need to cross a river. "
+    "They have a boat that can carry up to two people at a time. "
+    "If, at any time, the cannibals outnumber the missionaries on either side of the river, the cannibals will eat the missionaries. "
+    "How can all six people get across the river safely? Provide a step-by-step solution and show the solutions as an ascii diagram"
+)
+
+reasoning_agent = Agent(model=OpenAIChat(id="gpt-4o"), reasoning=True, markdown=True, structured_outputs=True)
+reasoning_agent.print_response(task, stream=True, show_full_reasoning=True)
+2
+Run the reasoning agent
+
+
+Copy
+
+Ask AI
+python reasoning_agent.py
+
+
+
+Getting Started
+Monitoring
+Phidata comes with built-in monitoring and debugging.
+
+You can set monitoring=True on any agent to log that agent’s sessions or set PHI_MONITORING=true in your environment to log all agent sessions.
+Create a file monitoring.py with the following code:
+monitoring.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+
+agent = Agent(markdown=True, monitoring=True)
+agent.print_response("Share a 2 sentence horror story")
+​
+Authenticate with phidata
+Authenticate with phidata by running the following command:
+
+Copy
+
+Ask AI
+phi auth
+or by exporting the PHI_API_KEY for your workspace from phidata.app
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+export PHI_API_KEY=phi-***
+​
+Run the agent
+Run the agent and view the session on phidata.app/sessions
+
+Copy
+
+Ask AI
+python monitoring.py
+
+​
+Debugging
+Phidata also includes a built-in debugger that will show debug logs in the terminal. You can set debug_mode=True on any agent to view debug logs or set PHI_DEBUG=true in your environment.
+debugging.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+
+agent = Agent(markdown=True, debug_mode=True)
+agent.print_response("Share a 2 sentence horror story")
+Run the agent to view debug logs in the terminal:
+
+Copy
+
+Ask AI
+python debugging.py
+
+
+
+Getting Started
+Workflows
+Workflows are deterministic, stateful, multi-agent programs that are built for production applications. They’re incredibly powerful and offer the following benefits:
+Full control and flexibility: You have full control over the multi-agent process, how the input is processed, which agents are used and in what order. This is critical for reliability.
+Pure python: Control the agent process using standard python. Having built 100s of AI products, no framework will give you the flexibility of pure-python.
+Built-in state management and caching: Store state and cache intermediate results in a database, enabling your agents to re-use results from previous executions.
+How to build a workflow:
+Define your workflow as a class by inheriting from the Workflow class.
+Add one or more agents to the workflow.
+Implement your logic in the run() method.
+Cache results in the session_state as needed.
+Run the workflow using the .run() method.
+​
+Example: Blog Post Generator
+Let’s create a blog post generator that can search the web, read the top links and write a blog post for us. We’ll cache intermediate results in the database to improve performance.
+​
+Create the Workflow
+Create a file blog_post_generator.py
+blog_post_generator.py
+
+Copy
+
+Ask AI
+import json
+from typing import Optional, Iterator
+
+from pydantic import BaseModel, Field
+
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.workflow import Workflow, RunResponse, RunEvent
+from phi.storage.workflow.sqlite import SqlWorkflowStorage
+from phi.tools.duckduckgo import DuckDuckGo
+from phi.utils.pprint import pprint_run_response
+from phi.utils.log import logger
+
+
+class NewsArticle(BaseModel):
+    title: str = Field(..., description="Title of the article.")
+    url: str = Field(..., description="Link to the article.")
+    summary: Optional[str] = Field(..., description="Summary of the article if available.")
+
+
+class SearchResults(BaseModel):
+    articles: list[NewsArticle]
+
+
+class BlogPostGenerator(Workflow):
+    # Define an Agent that will search the web for a topic
+    searcher: Agent = Agent(
+        model=OpenAIChat(id="gpt-4o-mini"),
+        tools=[DuckDuckGo()],
+        instructions=["Given a topic, search for the top 5 articles."],
+        response_model=SearchResults,
+        structured_outputs=True,
+    )
+
+    # Define an Agent that will write the blog post
+    writer: Agent = Agent(
+        model=OpenAIChat(id="gpt-4o"),
+        instructions=[
+            "You will be provided with a topic and a list of top articles on that topic.",
+            "Carefully read each article and generate a New York Times worthy blog post on that topic.",
+            "Break the blog post into sections and provide key takeaways at the end.",
+            "Make sure the title is catchy and engaging.",
+            "Always provide sources, do not make up information or sources.",
+        ],
+        markdown=True,
+    )
+
+    def run(self, topic: str, use_cache: bool = True) -> Iterator[RunResponse]:
+        """This is where the main logic of the workflow is implemented."""
+
+        logger.info(f"Generating a blog post on: {topic}")
+
+        # Step 1: Use the cached blog post if use_cache is True
+        if use_cache:
+            cached_blog_post = self.get_cached_blog_post(topic)
+            if cached_blog_post:
+                yield RunResponse(content=cached_blog_post, event=RunEvent.workflow_completed)
+                return
+
+        # Step 2: Search the web for articles on the topic
+        search_results: Optional[SearchResults] = self.get_search_results(topic)
+        # If no search_results are found for the topic, end the workflow
+        if search_results is None or len(search_results.articles) == 0:
+            yield RunResponse(
+                event=RunEvent.workflow_completed,
+                content=f"Sorry, could not find any articles on the topic: {topic}",
+            )
+            return
+
+        # Step 3: Write a blog post
+        yield from self.write_blog_post(topic, search_results)
+
+    def get_cached_blog_post(self, topic: str) -> Optional[str]:
+        """Get the cached blog post for a topic."""
+
+        logger.info("Checking if cached blog post exists")
+        return self.session_state.get("blog_posts", {}).get(topic)
+
+    def add_blog_post_to_cache(self, topic: str, blog_post: Optional[str]):
+        """Add a blog post to the cache."""
+
+        logger.info(f"Saving blog post for topic: {topic}")
+        self.session_state.setdefault("blog_posts", {})
+        self.session_state["blog_posts"][topic] = blog_post
+
+    def get_search_results(self, topic: str) -> Optional[SearchResults]:
+        """Get the search results for a topic."""
+
+        MAX_ATTEMPTS = 3
+
+        for attempt in range(MAX_ATTEMPTS):
+            try:
+                searcher_response: RunResponse = self.searcher.run(topic)
+
+                # Check if we got a valid response
+                if not searcher_response or not searcher_response.content:
+                    logger.warning(f"Attempt {attempt + 1}/{MAX_ATTEMPTS}: Empty searcher response")
+                    continue
+                # Check if the response is of the expected SearchResults type
+                if not isinstance(searcher_response.content, SearchResults):
+                    logger.warning(f"Attempt {attempt + 1}/{MAX_ATTEMPTS}: Invalid response type")
+                    continue
+
+                article_count = len(searcher_response.content.articles)
+                logger.info(f"Found {article_count} articles on attempt {attempt + 1}")
+                return searcher_response.content
+
+            except Exception as e:
+                logger.warning(f"Attempt {attempt + 1}/{MAX_ATTEMPTS} failed: {str(e)}")
+
+        logger.error(f"Failed to get search results after {MAX_ATTEMPTS} attempts")
+        return None
+
+    def write_blog_post(self, topic: str, search_results: SearchResults) -> Iterator[RunResponse]:
+        """Write a blog post on a topic."""
+
+        logger.info("Writing blog post")
+        # Prepare the input for the writer
+        writer_input = {"topic": topic, "articles": [v.model_dump() for v in search_results.articles]}
+        # Run the writer and yield the response
+        yield from self.writer.run(json.dumps(writer_input, indent=4), stream=True)
+        # Save the blog post in the cache
+        self.add_blog_post_to_cache(topic, self.writer.run_response.content)
+
+
+# Run the workflow if the script is executed directly
+if __name__ == "__main__":
+    from rich.prompt import Prompt
+
+    # Get topic from user
+    topic = Prompt.ask(
+        "[bold]Enter a blog post topic[/bold]\n✨",
+        default="Why Cats Secretly Run the Internet",
+    )
+
+    # Convert the topic to a URL-safe string for use in session_id
+    url_safe_topic = topic.lower().replace(" ", "-")
+
+    # Initialize the blog post generator workflow
+    # - Creates a unique session ID based on the topic
+    # - Sets up SQLite storage for caching results
+    generate_blog_post = BlogPostGenerator(
+        session_id=f"generate-blog-post-on-{url_safe_topic}",
+        storage=SqlWorkflowStorage(
+            table_name="generate_blog_post_workflows",
+            db_file="tmp/workflows.db",
+        ),
+    )
+
+    # Execute the workflow with caching enabled
+    # Returns an iterator of RunResponse objects containing the generated content
+    blog_post: Iterator[RunResponse] = generate_blog_post.run(topic=topic, use_cache=True)
+
+    # Print the response
+    pprint_run_response(blog_post, markdown=True)
+​
+Run the workflow
+Install libraries
+
+Copy
+
+Ask AI
+pip install phidata openai duckduckgo-search sqlalchemy
+Run the workflow
+
+Copy
+
+Ask AI
+python blog_post_generator.py
+Now the results are cached in the database and can be re-used for future runs. Run the workflow again to view the cached results.
+
+Copy
+
+Ask AI
+python blog_post_generator.py
+
+
+
+Agents
+Introduction
+Agents are autonomous programs that achieve tasks using language models.
+
+Engineers use phidata to build agents with memory, knowledge, tools and reasoning.
+
+​
+Example: Research Agent
+Let’s create a research agent that can search the web, read the top links and write a report for us. We “prompt” the agent using description and instructions.
+1
+Create Research Agent
+
+Create a file research_agent.py
+research_agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.tools.duckduckgo import DuckDuckGo
+from phi.tools.newspaper4k import Newspaper4k
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    tools=[DuckDuckGo(), Newspaper4k()],
+    description="You are a senior NYT researcher writing an article on a topic.",
+    instructions=[
+        "For a given topic, search for the top 5 links.",
+        "Then read each URL and extract the article text, if a URL isn't available, ignore it.",
+        "Analyse and prepare an NYT worthy article based on the information.",
+    ],
+    markdown=True,
+    show_tool_calls=True,
+    add_datetime_to_instructions=True,
+    # debug_mode=True,
+)
+agent.print_response("Simulation theory", stream=True)
+2
+Run the agent
+
+Install libraries
+
+Copy
+
+Ask AI
+pip install phidata openai duckduckgo-search newspaper4k lxml_html_clean
+Run the agent
+
+Copy
+
+Ask AI
+python research_agent.py
+The description and instructions are converted to the system prompt and the input (e.g. Simulation theory) is passed as the user prompt.
+Use debug_mode=True to view the raw logs behind the scenes.
+​
+Capturing the Agent’s response in a variable
+While Agent.print_response() is useful for quick experiments, we typically want to capture the agent’s response in a variable to either pass to the frontend, another agent or use in our application. The Agent.run() function returns the response as a RunResponse object.
+
+Copy
+
+Ask AI
+from phi.agent import Agent, RunResponse
+from phi.utils.pprint import pprint_run_response
+
+agent = Agent(...)
+
+# Run agent and return the response as a variable
+response: RunResponse = agent.run("Simulation theory")
+# Print the response in markdown format
+pprint_run_response(response, markdown=True)
+By default stream=False, set stream=True to return a stream of RunResponse objects.
+
+Copy
+
+Ask AI
+from typing import Iterator
+
+# Run agent and return the response as a stream
+response_stream: Iterator[RunResponse] = agent.run("Simulation theory", stream=True)
+# Print the response stream in markdown format
+pprint_run_response(response_stream, markdown=True, show_time=True)
+​
+RunResponse
+The Agent.run() function returns either a RunResponse object or an Iterator[RunResponse] when stream=True.
+​
+RunResponse Attributes
+Attribute	Type	Default	Description
+content	Any	None	Content of the response.
+content_type	str	"str"	Specifies the data type of the content.
+context	List[MessageContext]	None	The context added to the response for RAG.
+event	str	RunEvent.run_response.value	Event type of the response.
+event_data	Dict[str, Any]	None	Data associated with the event.
+messages	List[Message]	None	A list of messages included in the response.
+metrics	Dict[str, Any]	None	Usage metrics of the run.
+model	Model	OpenAIChat	OpenAI model is used to run by default.
+run_id	str	None	Run Id.
+agent_id	str	None	Agent Id for the run.
+session_id	str	None	Session Id for the run.
+tools	List[Dict[str, Any]]	None	List of tools provided to the model.
+created_at	int	-	Unix timestamp of the response creation.
+
+
+
+
+Agents
+Prompts
+We prompt Agents using description and instructions and a number of other settings. These settings are used to build the system prompt that is sent to the language model.
+Understanding how these prompts are created will help you build better Agents.
+The 2 key parameters are:
+Description: A description that guides the overall behaviour of the agent.
+Instructions: A list of precise, task-specific instructions on how to achieve its goal.
+Description and instructions only provide a formatting benefit, we do not alter or abstract any information and you can always use system_prompt to provide your own system prompt.
+​
+System message
+The system message is created using description, instructions and a number of other settings. The description is added to the start of the system message and instructions are added as a list after ## Instructions. For example:
+instructions.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+
+agent = Agent(
+    description="You are a famous short story writer asked to write for a magazine",
+    instructions=["You are a pilot on a plane flying from Hawaii to Japan."],
+    markdown=True,
+    debug_mode=True,
+)
+agent.print_response("Tell me a 2 sentence horror story.", stream=True)
+Will translate to (set debug_mode=True to view the logs):
+
+Copy
+
+Ask AI
+DEBUG    ============== system ==============
+DEBUG    You are a famous short story writer asked to write for a magazine
+
+         ## Instructions
+         - You are a pilot on a plane flying from Hawaii to Japan.
+         - Use markdown to format your answers.
+DEBUG    ============== user ==============
+DEBUG    Tell me a 2 sentence horror story.
+DEBUG    ============== assistant ==============
+DEBUG    As the autopilot disengaged inexplicably mid-flight over the Pacific, the pilot glanced at the copilot's seat
+         only to find it empty despite his every recall of a full crew boarding. Hands trembling, he looked into the
+         cockpit's rearview mirror and found his own reflection grinning back with blood-red eyes, whispering,
+         "There's no escape, not at 30,000 feet."
+DEBUG    **************** METRICS START ****************
+DEBUG    * Time to first token:         0.4518s
+DEBUG    * Time to generate response:   1.2594s
+DEBUG    * Tokens per second:           63.5243 tokens/s
+DEBUG    * Input tokens:                59
+DEBUG    * Output tokens:               80
+DEBUG    * Total tokens:                139
+DEBUG    * Prompt tokens details:       {'cached_tokens': 0}
+DEBUG    * Completion tokens details:   {'reasoning_tokens': 0}
+DEBUG    **************** METRICS END ******************
+​
+Set the system message directly
+You can manually set the system message using the system_prompt parameter.
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+
+agent = Agent(system_prompt="Share a 2 sentence story about")
+agent.print_response("Love in the year 12000.")
+​
+User message
+The input message sent to the Agent.run() or Agent.print_response() functions is used as the user message.
+​
+User message when enable_rag=True
+If the Agent is provided knowledge, and the enable_rag=True, the user message is set to:
+
+Copy
+
+Ask AI
+user_prompt += f"""Use the following information from the knowledge base if it helps:"
+
+## Context
+{context}
+"""
+​
+Default system message
+The Agent creates a default system message that can be customized using the following parameters:
+Parameter	Type	Default	Description
+description	str	None	A description of the Agent that is added to the start of the system message.
+task	str	None	Describe the task the agent should achieve.
+instructions	List[str]	None	List of instructions added to the system prompt in <instructions> tags. Default instructions are also created depending on values for markdown, output_model etc.
+additional_context	str	None	Additional context added to the end of the system message.
+expected_output	str	None	Provide the expected output from the Agent. This is added to the end of the system message.
+extra_instructions	List[str]	None	List of extra instructions added to the default system prompt. Use these when you want to add some extra instructions at the end of the default instructions.
+prevent_hallucinations	bool	False	If True, add instructions to return “I don’t know” when the agent does not know the answer.
+prevent_prompt_injection	bool	False	If True, add instructions to prevent prompt injection attacks.
+limit_tool_access	bool	False	If True, add instructions for limiting tool access to the default system prompt if tools are provided
+markdown	bool	False	Add an instruction to format the output using markdown.
+add_datetime_to_instructions	bool	False	If True, add the current datetime to the prompt to give the agent a sense of time. This allows for relative times like “tomorrow” to be used in the prompt
+system_prompt	str	None	System prompt: provide the system prompt as a string
+system_prompt_template	PromptTemplate	None	Provide the system prompt as a PromptTemplate.
+use_default_system_message	bool	True	If True, build a default system message using agent settings and use that.
+system_message_role	str	system	Role for the system message.
+Disable the default system message by setting use_default_system_message=False.
+​
+Default user message
+The Agent creates a default user message, which is either the input message or a message with the context if enable_rag=True. The default user message can be customized using:
+Parameter	Type	Default	Description
+enable_rag	bool	False	Enable RAG by adding references from the knowledge base to the prompt.
+add_rag_instructions	bool	False	If True, adds instructions for using the RAG to the system prompt (if knowledge is also provided). For example: add an instruction to prefer information from the knowledge base over its training data.
+add_history_to_messages	bool	False	If true, adds the chat history to the messages sent to the Model.
+num_history_responses	int	3	Number of historical responses to add to the messages.
+user_prompt	Union[List, Dict, str]	None	Provide the user prompt as a string. Note: this will ignore the message sent to the run function.
+user_prompt_template	PromptTemplate	None	Provide the user prompt as a PromptTemplate.
+use_default_user_message	bool	True	If True, build a default user prompt using references and chat history.
+user_message_role	str	user	Role for the user message.
+Disable the default user message by setting use_default_user_message=False.
+
+
+
+
+Agents
+Tools
+Agents use tools to take actions and interact with external systems.
+Tools are functions that an Agent can run to achieve tasks. For example: searching the web, running SQL, sending an email or calling APIs. You can use any python function as a tool or use a pre-built toolkit. The general syntax is:
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+
+agent = Agent(
+    # Add functions or Toolkits
+    tools=[...],
+    # Show tool calls in the Agent response
+    show_tool_calls=True
+)
+​
+Using a Toolkit
+Phidata provides many pre-built toolkits that you can add to your Agents. For example, let’s use the DuckDuckGo toolkit to search the web.
+You can find more toolkits in the Toolkits guide.
+1
+Create Web Search Agent
+
+Create a file web_search.py
+web_search.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.duckduckgo import DuckDuckGo
+
+agent = Agent(tools=[DuckDuckGo()], show_tool_calls=True, markdown=True)
+agent.print_response("Whats happening in France?", stream=True)
+2
+Run the agent
+
+Install libraries
+
+Copy
+
+Ask AI
+pip install openai duckduckgo-search phidata
+Run the agent
+
+Copy
+
+Ask AI
+python web_search.py
+​
+Writing your own Tools
+For more control, write your own python functions and add them as tools to an Agent. For example, here’s how to add a get_top_hackernews_stories tool to an Agent.
+hn_agent.py
+
+Copy
+
+Ask AI
+import json
+import httpx
+
+from phi.agent import Agent
+
+
+def get_top_hackernews_stories(num_stories: int = 10) -> str:
+    """Use this function to get top stories from Hacker News.
+
+    Args:
+        num_stories (int): Number of stories to return. Defaults to 10.
+
+    Returns:
+        str: JSON string of top stories.
+    """
+
+    # Fetch top story IDs
+    response = httpx.get('https://hacker-news.firebaseio.com/v0/topstories.json')
+    story_ids = response.json()
+
+    # Fetch story details
+    stories = []
+    for story_id in story_ids[:num_stories]:
+        story_response = httpx.get(f'https://hacker-news.firebaseio.com/v0/item/{story_id}.json')
+        story = story_response.json()
+        if "text" in story:
+            story.pop("text", None)
+        stories.append(story)
+    return json.dumps(stories)
+
+agent = Agent(tools=[get_top_hackernews_stories], show_tool_calls=True, markdown=True)
+agent.print_response("Summarize the top 5 stories on hackernews?", stream=True)
+Read more about:
+Available toolkits
+Using functions as tools
+​
+Attributes
+The following attributes allow an Agent to use tools
+Parameter	Type	Default	Description
+tools	List[Union[Tool, Toolkit, Callable, Dict, Function]]	-	A list of tools provided to the Model. Tools are functions the model may generate JSON inputs for.
+show_tool_calls	bool	False	Print the signature of the tool calls in the Model response.
+tool_call_limit	int	-	Maximum number of tool calls allowed.
+tool_choice	Union[str, Dict[str, Any]]	-	Controls which (if any) tool is called by the model. “none” means the model will not call a tool and instead generates a message. “auto” means the model can pick between generating a message or calling a tool. Specifying a particular function via {"type": "function", "function": {"name": "my_function"}} forces the model to call that tool. “none” is the default when no tools are present. “auto” is the default if tools are present.
+read_chat_history	bool	False	Add a tool that allows the Model to read the chat history.
+search_knowledge	bool	False	Add a tool that allows the Model to search the knowledge base (aka Agentic RAG).
+update_knowledge	bool	False	Add a tool that allows the Model to update the knowledge base.
+read_tool_call_history	bool	False	Add a tool that allows the Model to get the tool call history.
+
+
+
+Agents
+Knowledge
+Agents use knowledge to supplement their training data with domain expertise.
+Knowledge is stored in a vector database and provides agents with business context at query time, helping them respond in a context-aware manner. The general syntax is:
+
+Copy
+
+Ask AI
+from phi.agent import Agent, AgentKnowledge
+
+# Create a knowledge base for the Agent
+knowledge_base = AgentKnowledge(vector_db=...)
+
+# Add information to the knowledge base
+knowledge_base.load_text("The sky is blue")
+
+# Add the knowledge base to the Agent and
+# give it a tool to search the knowledge base as needed
+agent = Agent(knowledge=knowledge_base, search_knowledge=True)
+​
+Vector Databases
+While any type of storage can act as a knowledge base, vector databases offer the best solution for retrieving relevant results from dense information quickly. Here’s how vector databases are used with Agents:
+1
+Chunk the information
+
+Break down the knowledge into smaller chunks to ensure our search query returns only relevant results.
+2
+Load the knowledge base
+
+Convert the chunks into embedding vectors and store them in a vector database.
+3
+Search the knowledge base
+
+When the user sends a message, we convert the input message into an embedding and “search” for nearest neighbors in the vector database.
+​
+Example: RAG Agent with a PDF Knowledge Base
+Let’s build a RAG Agent that answers questions from a PDF.
+​
+Step 1: Run PgVector
+Let’s use PgVector as our vector db as it can also provide storage for our Agents.
+Install docker desktop and run PgVector on port 5532 using:
+
+Copy
+
+Ask AI
+docker run -d \
+  -e POSTGRES_DB=ai \
+  -e POSTGRES_USER=ai \
+  -e POSTGRES_PASSWORD=ai \
+  -e PGDATA=/var/lib/postgresql/data/pgdata \
+  -v pgvolume:/var/lib/postgresql/data \
+  -p 5532:5432 \
+  --name pgvector \
+  phidata/pgvector:16
+​
+Step 2: Traditional RAG
+Retrieval Augmented Generation (RAG) means “stuffing the prompt with relevant information” to improve the model’s response. This is a 2 step process:
+Retrieve relevant information from the knowledge base.
+Augment the prompt to provide context to the model.
+Let’s build a traditional RAG Agent that answers questions from a PDF of recipes.
+1
+Install libraries
+
+Install the required libraries using pip
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+pip install -U pgvector pypdf "psycopg[binary]" sqlalchemy
+2
+Create a Traditional RAG Agent
+
+Create a file traditional_rag.py with the following contents
+traditional_rag.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.knowledge.pdf import PDFUrlKnowledgeBase
+from phi.vectordb.pgvector import PgVector, SearchType
+
+db_url = "postgresql+psycopg://ai:ai@localhost:5532/ai"
+knowledge_base = PDFUrlKnowledgeBase(
+    # Read PDF from this URL
+    urls=["https://phi-public.s3.amazonaws.com/recipes/ThaiRecipes.pdf"],
+    # Store embeddings in the `ai.recipes` table
+    vector_db=PgVector(table_name="recipes", db_url=db_url, search_type=SearchType.hybrid),
+)
+# Load the knowledge base: Comment after first run
+knowledge_base.load(upsert=True)
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    knowledge=knowledge_base,
+    # Enable RAG by adding references from AgentKnowledge to the user prompt.
+    add_context=True,
+    # Set as False because Agents default to `search_knowledge=True`
+    search_knowledge=False,
+    markdown=True,
+    # debug_mode=True,
+)
+agent.print_response("How do I make chicken and galangal in coconut milk soup")
+3
+Run the agent
+
+Run the agent (it takes a few seconds to load the knowledge base).
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+python traditional_rag.py
+
+How to use local PDFs
+
+​
+Step 3: Agentic RAG
+With traditional RAG above, add_context=True always adds information from the knowledge base to the prompt, regardless of whether it is relevant to the question or helpful.
+With Agentic RAG, we let the Agent decide if it needs to access the knowledge base and what search parameters it needs to query the knowledge base.
+Set search_knowledge=True and read_chat_history=True, giving the Agent tools to search its knowledge and chat history on demand.
+1
+Create an Agentic RAG Agent
+
+Create a file agentic_rag.py with the following contents
+agentic_rag.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.knowledge.pdf import PDFUrlKnowledgeBase
+from phi.vectordb.pgvector import PgVector, SearchType
+
+db_url = "postgresql+psycopg://ai:ai@localhost:5532/ai"
+knowledge_base = PDFUrlKnowledgeBase(
+    urls=["https://phi-public.s3.amazonaws.com/recipes/ThaiRecipes.pdf"],
+    vector_db=PgVector(table_name="recipes", db_url=db_url, search_type=SearchType.hybrid),
+)
+# Load the knowledge base: Comment out after first run
+knowledge_base.load(upsert=True)
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    knowledge=knowledge_base,
+    # Add a tool to search the knowledge base which enables agentic RAG.
+    search_knowledge=True,
+    # Add a tool to read chat history.
+    read_chat_history=True,
+    show_tool_calls=True,
+    markdown=True,
+    # debug_mode=True,
+)
+agent.print_response("How do I make chicken and galangal in coconut milk soup", stream=True)
+agent.print_response("What was my last question?", markdown=True)
+2
+Run the agent
+
+Run the agent
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+python agentic_rag.py
+Notice how it searches the knowledge base and chat history when needed
+​
+Attributes
+Parameter	Type	Default	Description
+knowledge	AgentKnowledge	None	Provides the knowledge base used by the agent.
+search_knowledge	bool	True	Adds a tool that allows the Model to search the knowledge base (aka Agentic RAG). Enabled by default when knowledge is provided.
+add_context	bool	False	Enable RAG by adding references from AgentKnowledge to the user prompt.
+retriever	Callable[..., Optional[list[dict]]]	None	Function to get context to add to the user message. This function is called when add_context is True.
+context_format	Literal['json', 'yaml']	json	Specifies the format for RAG, either “json” or “yaml”.
+add_context_instructions	bool	False	If True, add instructions for using the context to the system prompt (if knowledge is also provided). For example: add an instruction to prefer information from the knowledge base over its training data.
+
+
+
+
+Agents
+Memory
+Phidata provides 3 types of memories for building a great Agent experience (AX):
+Chat History: previous messages from the conversation, we recommend sending the last 3-5 messages to the model.
+User Memories: notes and insights about the user, this helps the model personalize the response to the user.
+Summaries: a summary of the conversation, which is added to the prompt when chat history gets too long.
+Before we dive in, let’s understand the terminology:
+Session: Each conversation with an Agent is called a session. Sessions are identified by a session_id.
+Run: Every interaction (i.e. chat) within a session is called a run. Runs are identified by a run_id.
+Messages: are the individual messages sent to and received from the model. They have a role (system, user or assistant) and content.
+Sessions are equivalent to threads in the OpenAI Assistant API.
+​
+Built-in Memory
+Every Agent comes with built-in memory that can be used to access the historical runs and messages. Access it using agent.memory
+Show AgentMemory
+
+​
+Example
+agent_memory.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from rich.pretty import pprint
+
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    # Set add_history_to_messages=true to add the previous chat history to the messages sent to the Model.
+    add_history_to_messages=True,
+    # Number of historical responses to add to the messages.
+    num_history_responses=3,
+    description="You are a helpful assistant that always responds in a polite, upbeat and positive manner.",
+)
+
+# -*- Create a run
+agent.print_response("Share a 2 sentence horror story", stream=True)
+# -*- Print the messages in the memory
+pprint([m.model_dump(include={"role", "content"}) for m in agent.memory.messages])
+
+# -*- Ask a follow up question that continues the conversation
+agent.print_response("What was my first message?", stream=True)
+# -*- Print the messages in the memory
+pprint([m.model_dump(include={"role", "content"}) for m in agent.memory.messages])
+​
+Persistent Memory
+The built-in memory only lasts while the session is active. To persist memory across sessions, we can store Agent sessions in a database using AgentStorage.
+Storage is a necessary component when building user facing AI products as any production application will require users to be able to “continue” their conversation with the Agent.
+Let’s test this out, create a file persistent_memory.py with the following code:
+persistent_memory.py
+
+Copy
+
+Ask AI
+import json
+
+from rich.console import Console
+from rich.panel import Panel
+from rich.json import JSON
+
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.storage.agent.sqlite import SqlAgentStorage
+
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    # Store agent sessions in a database
+    storage=SqlAgentStorage(table_name="agent_sessions", db_file="tmp/agent_storage.db"),
+    # Set add_history_to_messages=true to add the previous chat history to the messages sent to the Model.
+    add_history_to_messages=True,
+    # Number of historical responses to add to the messages.
+    num_history_responses=3,
+    # The session_id is used to identify the session in the database
+    # You can resume any session by providing a session_id
+    # session_id="xxxx-xxxx-xxxx-xxxx",
+    # Description creates a system prompt for the agent
+    description="You are a helpful assistant that always responds in a polite, upbeat and positive manner.",
+)
+
+console = Console()
+
+
+def print_chat_history(agent):
+    # -*- Print history
+    console.print(
+        Panel(
+            JSON(json.dumps([m.model_dump(include={"role", "content"}) for m in agent.memory.messages]), indent=4),
+            title=f"Chat History for session_id: {agent.session_id}",
+            expand=True,
+        )
+    )
+
+
+# -*- Create a run
+agent.print_response("Share a 2 sentence horror story", stream=True)
+# -*- Print the chat history
+print_chat_history(agent)
+
+# -*- Ask a follow up question that continues the conversation
+agent.print_response("What was my first message?", stream=True)
+# -*- Print the chat history
+print_chat_history(agent)
+​
+Run the agent
+Install dependencies and run the agent:
+
+Copy
+
+Ask AI
+pip install openai sqlalchemy phidata
+
+python persistent_memory.py
+You can view the agent sessions in the sqlite database and continue any conversation by providing the same session_id.
+Read more in the storage section.
+​
+User preferences and conversation summaries
+Along with storing chat history and run messages, AgentMemory can be extended to automatically classify and store user preferences and conversation summaries.
+To do this, add a db to AgentMemory and set create_user_memories=True and create_session_summary=True
+User memories are stored in the AgentMemory whereas session summaries are stored in the AgentStorage table with the rest of the session information.
+User preferences and conversation summaries are currently only compatible with OpenAI and OpenAILike models. While Persistent Memory is compatible with all model providers.
+​
+Example
+personalized_memories_and_summaries.py
+
+Copy
+
+Ask AI
+from rich.pretty import pprint
+
+from phi.agent import Agent, AgentMemory
+from phi.model.openai import OpenAIChat
+from phi.memory.db.postgres import PgMemoryDb
+from phi.storage.agent.postgres import PgAgentStorage
+
+db_url = "postgresql+psycopg://ai:ai@localhost:5532/ai"
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    # Store the memories and summary in a database
+    memory=AgentMemory(
+        db=PgMemoryDb(table_name="agent_memory", db_url=db_url), create_user_memories=True, create_session_summary=True
+    ),
+    # Store agent sessions in a database
+    storage=PgAgentStorage(table_name="personalized_agent_sessions", db_url=db_url),
+    # Show debug logs so you can see the memory being created
+    # debug_mode=True,
+)
+
+# -*- Share personal information
+agent.print_response("My name is john billings?", stream=True)
+# -*- Print memories
+pprint(agent.memory.memories)
+# -*- Print summary
+pprint(agent.memory.summary)
+
+# -*- Share personal information
+agent.print_response("I live in nyc?", stream=True)
+# -*- Print memories
+pprint(agent.memory.memories)
+# -*- Print summary
+pprint(agent.memory.summary)
+
+# -*- Share personal information
+agent.print_response("I'm going to a concert tomorrow?", stream=True)
+# -*- Print memories
+pprint(agent.memory.memories)
+# -*- Print summary
+pprint(agent.memory.summary)
+
+# Ask about the conversation
+agent.print_response("What have we been talking about, do you know my name?", stream=True)
+​
+Attributes
+Parameter	Type	Default	Description
+memory	AgentMemory	AgentMemory()	Agent’s memory object used for storing and retrieving information.
+add_history_to_messages	bool	False	If true, adds the chat history to the messages sent to the Model. Also known as add_chat_history_to_messages.
+num_history_responses	int	3	Number of historical responses to add to the messages.
+create_user_memories	bool	False	If true, create and store personalized memories for the user.
+update_user_memories_after_run	bool	True	If true, update memories for the user after each run.
+create_session_summary	bool	False	If true, create and store session summaries.
+update_session_summary_after_run	bool	True	If true, update session summaries after each run.
+
+
+
+
+
+Agents
+Storage
+Agents use storage to persist sessions by storing them in a database.
+Agents come with built-in memory, but it only lasts while the session is active. To continue conversations across sessions, we store agent sessions in a database like PostgreSQL.
+The general syntax for adding storage to an Agent looks like:
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.tools.duckduckgo import DuckDuckGo
+from phi.storage.agent.postgres import PgAgentStorage
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    storage=PgAgentStorage(table_name="agent_sessions", db_url="postgresql+psycopg://ai:ai@localhost:5532/ai"),
+    tools=[DuckDuckGo()],
+    show_tool_calls=True,
+    add_history_to_messages=True,
+)
+agent.print_response("How many people live in Canada?")
+agent.print_response("What is their national anthem called?")
+agent.print_response("Which country are we speaking about?")
+​
+Example
+1
+Run Postgres
+
+Install docker desktop and run Postgres on port 5532 using:
+
+Copy
+
+Ask AI
+docker run -d \
+  -e POSTGRES_DB=ai \
+  -e POSTGRES_USER=ai \
+  -e POSTGRES_PASSWORD=ai \
+  -e PGDATA=/var/lib/postgresql/data/pgdata \
+  -v pgvolume:/var/lib/postgresql/data \
+  -p 5532:5432 \
+  --name pgvector \
+  phidata/pgvector:16
+2
+Create an Agent with Storage
+
+Create a file agent_with_storage.py with the following contents
+
+Copy
+
+Ask AI
+import typer
+from typing import Optional, List
+from phi.agent import Agent
+from phi.storage.agent.postgres import PgAgentStorage
+from phi.knowledge.pdf import PDFUrlKnowledgeBase
+from phi.vectordb.pgvector import PgVector, SearchType
+
+db_url = "postgresql+psycopg://ai:ai@localhost:5532/ai"
+knowledge_base = PDFUrlKnowledgeBase(
+    urls=["https://phi-public.s3.amazonaws.com/recipes/ThaiRecipes.pdf"],
+    vector_db=PgVector(table_name="recipes", db_url=db_url, search_type=SearchType.hybrid),
+)
+# Load the knowledge base: Comment after first run
+knowledge_base.load(upsert=True)
+storage = PgAgentStorage(table_name="pdf_agent", db_url=db_url)
+
+def pdf_agent(new: bool = False, user: str = "user"):
+    session_id: Optional[str] = None
+
+    if not new:
+        existing_sessions: List[str] = storage.get_all_session_ids(user)
+        if len(existing_sessions) > 0:
+            session_id = existing_sessions[0]
+
+    agent = Agent(
+        session_id=session_id,
+        user_id=user,
+        knowledge=knowledge_base,
+        storage=storage,
+        # Show tool calls in the response
+        show_tool_calls=True,
+        # Enable the agent to read the chat history
+        read_chat_history=True,
+        # We can also automatically add the chat history to the messages sent to the model
+        # But giving the model the chat history is not always useful, so we give it a tool instead
+        # to only use when needed.
+        # add_history_to_messages=True,
+        # Number of historical responses to add to the messages.
+        # num_history_responses=3,
+    )
+    if session_id is None:
+        session_id = agent.session_id
+        print(f"Started Session: {session_id}\n")
+    else:
+        print(f"Continuing Session: {session_id}\n")
+
+    # Runs the agent as a cli app
+    agent.cli_app(markdown=True)
+
+
+if __name__ == "__main__":
+    typer.run(pdf_agent)
+3
+Run the agent
+
+Install libraries
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+pip install -U phidata openai pgvector pypdf "psycopg[binary]" sqlalchemy
+Run the agent
+
+Copy
+
+Ask AI
+python agent_with_storage.py
+Now the agent continues across sessions. Ask a question:
+
+Copy
+
+Ask AI
+How do I make pad thai?
+Then message bye to exit, start the app again and ask:
+
+Copy
+
+Ask AI
+What was my last message?
+4
+Start a new run
+
+Run the agent_with_storage.py file with the --new flag to start a new run.
+
+Copy
+
+Ask AI
+python agent_with_storage.py --new
+​
+Params
+Parameter	Type	Default	Description
+storage	Optional[AgentStorage]	None	Storage mechanism for the agent, if applicable.
+
+
+
+
+Agents
+Structured Output
+One of our favorite features is using Agents to generate structured data (i.e. a pydantic model). Use this feature to extract features, classify data, produce fake data etc. The best part is that they work with function calls, knowledge bases and all other features.
+​
+Example
+Let’s create an Movie Agent to write a MovieScript for us.
+movie_agent.py
+
+Copy
+
+Ask AI
+from typing import List
+from rich.pretty import pprint
+from pydantic import BaseModel, Field
+from phi.agent import Agent, RunResponse
+from phi.model.openai import OpenAIChat
+
+
+class MovieScript(BaseModel):
+    setting: str = Field(..., description="Provide a nice setting for a blockbuster movie.")
+    ending: str = Field(..., description="Ending of the movie. If not available, provide a happy ending.")
+    genre: str = Field(
+        ..., description="Genre of the movie. If not available, select action, thriller or romantic comedy."
+    )
+    name: str = Field(..., description="Give a name to this movie")
+    characters: List[str] = Field(..., description="Name of characters for this movie.")
+    storyline: str = Field(..., description="3 sentence storyline for the movie. Make it exciting!")
+
+
+# Agent that uses JSON mode
+json_mode_agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    description="You write movie scripts.",
+    response_model=MovieScript,
+)
+# Agent that uses structured outputs
+structured_output_agent = Agent(
+    model=OpenAIChat(id="gpt-4o-2024-08-06"),
+    description="You write movie scripts.",
+    response_model=MovieScript,
+    structured_outputs=True,
+)
+
+
+# Get the response in a variable
+# json_mode_response: RunResponse = json_mode_agent.run("New York")
+# pprint(json_mode_response.content)
+# structured_output_response: RunResponse = structured_output_agent.run("New York")
+# pprint(structured_output_response.content)
+
+json_mode_agent.print_response("New York")
+structured_output_agent.print_response("New York")
+Run the script to see the output.
+
+Copy
+
+Ask AI
+pip install -U phidata openai
+
+python movie_agent.py
+The output is an object of the MovieScript class, here’s how it looks:
+
+Copy
+
+Ask AI
+# Using JSON mode
+MovieScript(
+│   setting='The bustling streets of New York City, filled with skyscrapers, secret alleyways, and hidden underground passages.',
+│   ending='The protagonist manages to thwart an international conspiracy, clearing his name and winning the love of his life back.',
+│   genre='Thriller',
+│   name='Shadows in the City',
+│   characters=['Alex Monroe', 'Eva Parker', 'Detective Rodriguez', 'Mysterious Mr. Black'],
+│   storyline="When Alex Monroe, an ex-CIA operative, is framed for a crime he didn't commit, he must navigate the dangerous streets of New York to clear his name. As he uncovers a labyrinth of deceit involving the city's most notorious crime syndicate, he enlists the help of an old flame, Eva Parker. Together, they race against time to expose the true villain before it's too late."
+)
+
+# Use the structured output
+MovieScript(
+│   setting='In the bustling streets and iconic skyline of New York City.',
+│   ending='Isabella and Alex, having narrowly escaped the clutches of the Syndicate, find themselves standing at the top of the Empire State Building. As the glow of the setting sun bathes the city, they share a victorious kiss. Newly emboldened and as an unstoppable duo, they vow to keep NYC safe from any future threats.',
+│   genre='Action Thriller',
+│   name='The NYC Chronicles',
+│   characters=['Isabella Grant', 'Alex Chen', 'Marcus Kane', 'Detective Ellie Monroe', 'Victor Sinclair'],
+│   storyline='Isabella Grant, a fearless investigative journalist, uncovers a massive conspiracy involving a powerful syndicate plotting to control New York City. Teaming up with renegade cop Alex Chen, they must race against time to expose the culprits before the city descends into chaos. Dodging danger at every turn, they fight to protect the city they love from imminent destruction.'
+)
+
+
+
+
+Agents
+Teams
+We can combine multiple Agents to form a team and tackle tasks as a cohesive unit. Here’s a simple example that uses a team of agents to write an article about the top stories on hackernews.
+hn_team.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.hackernews import HackerNews
+from phi.tools.duckduckgo import DuckDuckGo
+from phi.tools.newspaper4k import Newspaper4k
+
+hn_researcher = Agent(
+    name="HackerNews Researcher",
+    role="Gets top stories from hackernews.",
+    tools=[HackerNews()],
+)
+
+web_searcher = Agent(
+    name="Web Searcher",
+    role="Searches the web for information on a topic",
+    tools=[DuckDuckGo()],
+    add_datetime_to_instructions=True,
+)
+
+article_reader = Agent(
+    name="Article Reader",
+    role="Reads articles from URLs.",
+    tools=[Newspaper4k()],
+)
+
+hn_team = Agent(
+    name="Hackernews Team",
+    team=[hn_researcher, web_searcher, article_reader],
+    instructions=[
+        "First, search hackernews for what the user is asking about.",
+        "Then, ask the article reader to read the links for the stories to get more information.",
+        "Important: you must provide the article reader with the links to read.",
+        "Then, ask the web searcher to search for each story to get more information.",
+        "Finally, provide a thoughtful and engaging summary.",
+    ],
+    show_tool_calls=True,
+    markdown=True,
+)
+hn_team.print_response("Write an article about the top 2 stories on hackernews", stream=True)
+Run the script to see the output.
+
+Copy
+
+Ask AI
+pip install -U openai duckduckgo-search newspaper4k lxml_html_clean phidata
+
+python hn_team.py
+​
+How to build Agent Teams
+Add a name and role parameter to the member Agents.
+Create a Team Leader that can delegate tasks to team-members.
+Use your Agent team just like you would use a regular Agent.
+Open-ended Agentic teams are great to play with, but are not reliable for real-world problems that require high reliability.
+They need constant oversight and can get confused on very complex tasks. This drawback should improve as models get better (eagerly waiting for gpt-5o).
+In our experience, Agent teams work best for simple tasks that require a small number of steps. We highly recommend using Workflows for production applications.
+
+
+
+Models
+Introduction
+Language Models are machine-learning programs that are trained to understand natural language and code. They provide reasoning and planning capabilities to Agents.
+Use any model with an Agent like:
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    description="Share 15 minute healthy recipes.",
+    markdown=True,
+)
+agent.print_response("Share a breakfast recipe.", stream=True)
+Phidata supports the following model providers:
+OpenAI
+Anthropic
+AWS Bedrock
+Azure
+Cohere
+DeepSeek
+Fireworks
+Google
+Groq
+Mistral
+Ollama
+OpenAI Like
+OpenRouter
+Sambanova
+Together
+VertexAI
+
+
+
+
+Models
+Gemini - AI Studio
+Use Google’s AI Studio to access the Gemini and Gemma models.
+​
+Authentication
+Set your GOOGLE_API_KEY environment variable. You can get one from Google here.
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+export GOOGLE_API_KEY=***
+​
+Example
+Use Gemini with your Agent:
+
+agent.py
+
+Copy
+
+Ask AI
+
+from phi.agent import Agent, RunResponse
+from phi.model.google import Gemini
+
+agent = Agent(
+    model=Gemini(id="gemini-1.5-flash"),
+    markdown=True,
+)
+
+# Get the response in a variable
+# run: RunResponse = agent.run("Share a 2 sentence horror story.")
+# print(run.content)
+
+# Print the response in the terminal
+agent.print_response("Share a 2 sentence horror story.")
+​
+Params
+Parameter	Type	Default	Description
+id	str	"gemini-1.5-flash"	The specific Gemini model ID to use.
+name	str	"Gemini"	The name of this Gemini model instance.
+provider	str	"Google"	The provider of the model.
+function_declarations	Optional[List[FunctionDeclaration]]	None	List of function declarations for the model.
+generation_config	Optional[Any]	None	Configuration for text generation.
+safety_settings	Optional[Any]	None	Safety settings for the model.
+generative_model_kwargs	Optional[Dict[str, Any]]	None	Additional keyword arguments for the generative model.
+api_key	Optional[str]	None	API key for authentication.
+client_params	Optional[Dict[str, Any]]	None	Additional parameters for the client.
+client	Optional[GenerativeModel]	None	The underlying generative model client.
+
+
+
+Models
+Groq
+Groq offers blazing-fast API endpoints for large language models
+​
+Authentication
+Set your GROQ_API_KEY environment variable. Get your key from here.
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+export GROQ_API_KEY=***
+​
+Example
+Use Groq with your Agent:
+
+agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent, RunResponse
+from phi.model.groq import Groq
+
+agent = Agent(
+    model=Groq(id="llama-3.3-70b-versatile"),
+    markdown=True
+)
+
+# Get the response in a variable
+# run: RunResponse = agent.run("Share a 2 sentence horror story.")
+# print(run.content)
+
+# Print the response in the terminal
+agent.print_response("Share a 2 sentence horror story.")
+
+​
+Params
+Parameter	Type	Default	Description
+id	str	"llama3-groq-70b-8192-tool-use-preview"	The specific model ID used for generating responses.
+name	str	"Groq"	The name identifier for the agent.
+provider	str	"Groq"	The provider of the model.
+frequency_penalty	Optional[float]	-	A number between -2.0 and 2.0. Positive values penalize new tokens based on their existing frequency in the text so far, decreasing the model's likelihood to repeat the same line verbatim.
+logit_bias	Optional[Any]	-	A JSON object that modifies the likelihood of specified tokens appearing in the completion by mapping token IDs to bias values between -100 and 100.
+logprobs	Optional[bool]	-	Whether to return log probabilities of the output tokens.
+max_tokens	Optional[int]	-	The maximum number of tokens to generate in the chat completion.
+presence_penalty	Optional[float]	-	A number between -2.0 and 2.0. Positive values penalize new tokens based on whether they appear in the text so far, increasing the model's likelihood to talk about new topics.
+response_format	Optional[Dict[str, Any]]	-	Specifies the format that the model must output. Setting to { "type": "json_object" } enables JSON mode, ensuring the message generated is valid JSON.
+seed	Optional[int]	-	A seed value for deterministic sampling, ensuring repeated requests with the same seed and parameters return the same result.
+stop	Optional[Union[str, List[str]]]	-	Up to 4 sequences where the API will stop generating further tokens.
+temperature	Optional[float]	-	The sampling temperature to use, between 0 and 2. Higher values like 0.8 make the output more random, while lower values like 0.2 make it more focused and deterministic.
+top_logprobs	Optional[int]	-	The number of top log probabilities to return for each generated token.
+top_p	Optional[float]	-	Nucleus sampling parameter. The model considers the results of the tokens with top_p probability mass.
+user	Optional[str]	-	A unique identifier representing your end-user, helping to monitor and detect abuse.
+request_params	Optional[Dict[str, Any]]	-	Additional parameters to include in the request.
+api_key	Optional[str]	-	The API key for authenticating requests to the service.
+base_url	Optional[Union[str, httpx.URL]]	-	The base URL for making API requests to the service.
+timeout	Optional[int]	-	The timeout duration for requests, specified in seconds.
+max_retries	Optional[int]	-	The maximum number of retry attempts for failed requests.
+client_params	Optional[Dict[str, Any]]	-	Additional parameters for client configuration.
+groq_client	Optional[GroqClient]	-	An instance of GroqClient provided for making API requests.
+
+
+
+Models
+Mistral
+Mistral is a platform for providing endpoints for Large Language models.
+​
+Authentication
+Set your MISTRAL_API_KEY environment variable. Get your key from here.
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+export MISTRAL_API_KEY=***
+​
+Example
+Use Mistral with your Agent:
+
+agent.py
+
+Copy
+
+Ask AI
+import os
+
+from phi.agent import Agent, RunResponse
+from phi.model.mistral import MistralChat
+
+mistral_api_key = os.getenv("MISTRAL_API_KEY")
+
+agent = Agent(
+    model=MistralChat(
+        id="mistral-large-latest",
+        api_key=mistral_api_key,
+    ),
+    markdown=True
+)
+
+# Get the response in a variable
+# run: RunResponse = agent.run("Share a 2 sentence horror story.")
+# print(run.content)
+
+# Print the response in the terminal
+agent.print_response("Share a 2 sentence horror story.")
+
+​
+Params
+Parameter	Type	Default	Description
+id	str	"mistral-large-latest"	The ID of the model.
+name	str	"MistralChat"	The name of the model.
+provider	str	"Mistral"	The provider of the model.
+temperature	Optional[float]	None	Controls randomness in output generation.
+max_tokens	Optional[int]	None	Maximum number of tokens to generate.
+top_p	Optional[float]	None	Controls diversity of output generation.
+random_seed	Optional[int]	None	Seed for random number generation.
+safe_mode	bool	False	Enables content filtering.
+safe_prompt	bool	False	Applies content filtering to prompts.
+response_format	Optional[Union[Dict[str, Any], ChatCompletionResponse]]	None	Specifies the desired response format.
+request_params	Optional[Dict[str, Any]]	None	Additional request parameters.
+api_key	Optional[str]	None	Your Mistral API key.
+endpoint	Optional[str]	None	Custom API endpoint URL.
+max_retries	Optional[int]	None	Maximum number of API call retries.
+timeout	Optional[int]	None	Timeout for API calls in seconds.
+client_params	Optional[Dict[str, Any]]	None	Additional client parameters.
+mistral_client	Optional[Mistral]	None	Custom Mistral client instance.
+
+
+
+
+Models
+Ollama
+Run Large Language Models locally with Ollama
+Ollama is a fantastic tool for running models locally. Install ollama and run a model using
+
+run model
+
+serve
+
+Copy
+
+Ask AI
+ollama run llama3.1
+After you have the local model running, use the Ollama model to access them
+​
+Example
+
+agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent, RunResponse
+from phi.model.ollama import Ollama
+
+agent = Agent(
+    model=Ollama(id="llama3.1"),
+    markdown=True
+)
+
+# Get the response in a variable
+# run: RunResponse = agent.run("Share a 2 sentence horror story.")
+# print(run.content)
+
+# Print the response in the terminal
+agent.print_response("Share a 2 sentence horror story.")
+​
+Params
+Parameter	Type	Default	Description
+id	str	"llama3.2"	The ID of the model to use.
+name	str	"Ollama"	The name of the model.
+provider	str	"Ollama llama3.2"	The provider of the model.
+format	Optional[str]	None	The format of the response.
+options	Optional[Any]	None	Additional options to pass to the model.
+keep_alive	Optional[Union[float, str]]	None	The keep alive time for the model.
+request_params	Optional[Dict[str, Any]]	None	Additional parameters to pass to the request.
+host	Optional[str]	None	The host to connect to.
+timeout	Optional[Any]	None	The timeout for the connection.
+client_params	Optional[Dict[str, Any]]	None	Additional parameters to pass to the client.
+client	Optional[OllamaClient]	None	A pre-configured instance of the Ollama client.
+async_client	Optional[AsyncOllamaClient]	None	A pre-configured instance of the asynchronous Ollama client.
+
+
+
+
+
+Tools
+Introduction
+Tools are functions that an Agent can run like searching the web, running SQL, sending an email or calling APIs. Use tools integrate Agents with external systems. You can use any python function as a tool or use a pre-built toolkit. The general syntax is:
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+
+agent = Agent(
+    # Add functions or Toolkits
+    tools=[...],
+    # Show tool calls in the Agent response
+    show_tool_calls=True
+)
+
+
+
+Tools
+Functions
+Any python function can be used as a tool by an Agent. We highly recommend creating functions specific to your workflow and adding them to your Agents.
+For example, here’s how to use a get_top_hackernews_stories function as a tool:
+hn_agent.py
+
+Copy
+
+Ask AI
+import json
+import httpx
+
+from phi.agent import Agent
+
+
+def get_top_hackernews_stories(num_stories: int = 10) -> str:
+    """Use this function to get top stories from Hacker News.
+
+    Args:
+        num_stories (int): Number of stories to return. Defaults to 10.
+
+    Returns:
+        str: JSON string of top stories.
+    """
+
+    # Fetch top story IDs
+    response = httpx.get('https://hacker-news.firebaseio.com/v0/topstories.json')
+    story_ids = response.json()
+
+    # Fetch story details
+    stories = []
+    for story_id in story_ids[:num_stories]:
+        story_response = httpx.get(f'https://hacker-news.firebaseio.com/v0/item/{story_id}.json')
+        story = story_response.json()
+        if "text" in story:
+            story.pop("text", None)
+        stories.append(story)
+    return json.dumps(stories)
+
+agent = Agent(tools=[get_top_hackernews_stories], show_tool_calls=True, markdown=True)
+agent.print_response("Summarize the top 5 stories on hackernews?", stream=True)
+
+
+
+
+Tools
+Toolkits
+A Toolkit is a collection of functions that can be added to an Agent. The functions in a Toolkit are designed to work together, share internal state and provide a better development experience.
+The following Toolkits are available to use
+Apify
+Tools to use Apify Actors.
+Arxiv
+Tools to read arXiv papers.
+Calculator
+Tools to perform calculations.
+CalCom
+Tools to interact with the Cal.com API.
+Composio
+Tools to compose complex workflows.
+Crawl4AI
+Tools to crawl web data.
+CSV
+Tools to work with CSV files.
+DuckDb
+Tools to run SQL using DuckDb.
+DuckDuckGo
+Tools to search the web using DuckDuckGo.
+Dalle
+Tools to interact with Dalle.
+Email
+Tools to send emails.
+Exa
+Tools to search the web using Exa.
+File
+Tools to read and write files.
+Firecrawl
+Tools to crawl the web using Firecrawl.
+GitHub
+Tools to interact with GitHub.
+Google Search
+Tools to search Google.
+HackerNews
+Tools to read Hacker News articles.
+Jina Reader
+Tools for neural search and AI services using Jina.
+Jira
+Tools to interact with Jira.
+MLX Transcribe
+Tools to transcribe audio using MLX.
+ModelsLabs
+Tools to generate videos using ModelsLabs.
+Newspaper
+Tools to read news articles.
+Newspaper4k
+Tools to read articles using Newspaper4k.
+OpenBB
+Tools to search for stock data using OpenBB.
+Pandas
+Tools to manipulate data using Pandas.
+Postgres
+Tools to interact with PostgreSQL databases.
+Pubmed
+Tools to search Pubmed.
+Python
+Tools to write and run Python code.
+Resend
+Tools to send emails using Resend.
+SearxNG
+Tools to search the web using SearxNG.
+Serpapi
+Tools to search Google, YouTube, and more using Serpapi.
+Slack
+Tools to interact with Slack.
+Shell
+Tools to run shell commands.
+Sleep
+Tools to pause execution for a given number of seconds.
+Spider
+Tools to crawl websites.
+SQL
+Tools to run SQL queries.
+Twitter
+Tools to interact with Twitter.
+Tavily
+Tools to search the web using Tavily.
+Website
+Tools to scrape websites.
+Wikipedia
+Tools to search Wikipedia.
+YFinance
+Tools to search Yahoo Finance.
+YouTube
+Tools to search YouTube.
+Zendesk
+Tools to search Zendesk.
+
+
+
+
+Tools
+Writing your own Toolkit
+Many advanced use-cases will require writing custom Toolkits. Here’s the general flow:
+Create a class inheriting the phi.tools.Toolkit class.
+Add your functions to the class.
+Important: Register the functions using self.register(function_name)
+Now your Toolkit is ready to use with an Agent. For example:
+shell_toolkit.py
+
+Copy
+
+Ask AI
+from typing import List
+
+from phi.tools import Toolkit
+from phi.utils.log import logger
+
+
+class ShellTools(Toolkit):
+    def __init__(self):
+        super().__init__(name="shell_tools")
+        self.register(self.run_shell_command)
+
+    def run_shell_command(self, args: List[str], tail: int = 100) -> str:
+        """Runs a shell command and returns the output or error.
+
+        Args:
+            args (List[str]): The command to run as a list of strings.
+            tail (int): The number of lines to return from the output.
+        Returns:
+            str: The output of the command.
+        """
+        import subprocess
+
+        logger.info(f"Running shell command: {args}")
+        try:
+            logger.info(f"Running shell command: {args}")
+            result = subprocess.run(args, capture_output=True, text=True)
+            logger.debug(f"Result: {result}")
+            logger.debug(f"Return code: {result.returncode}")
+            if result.returncode != 0:
+                return f"Error: {result.stderr}"
+            # return only the last n lines of the output
+            return "\n".join(result.stdout.split("\n")[-tail:])
+        except Exception as e:
+            logger.warning(f"Failed to run shell command: {e}")
+            return f"Error: {e}"
+
+
+
+Tools
+Apify
+ApifyTools enable an Agent to access the Apify API and run actors.
+​
+Prerequisites
+The following example requires the apify-client library and an API token which can be obtained from Apify.
+
+Copy
+
+Ask AI
+pip install -U apify-client
+
+Copy
+
+Ask AI
+export MY_APIFY_TOKEN=***
+​
+Example
+The following agent will use Apify to crawl the webpage: https://docs.phidata.com/introduction and summarize it.
+cookbook/tools/apify_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.apify import ApifyTools
+
+agent = Agent(tools=[ApifyTools()], show_tool_calls=True)
+agent.print_response("Tell me about https://docs.phidata.com/introduction", markdown=True)
+​
+Toolkit Params
+Parameter	Type	Default	Description
+api_key	str	-	API key for authentication purposes.
+website_content_crawler	bool	True	Enables the functionality to crawl a website using website-content-crawler actor.
+web_scraper	bool	False	Enables the functionality to crawl a website using web_scraper actor.
+​
+Toolkit Functions
+Function	Description
+website_content_crawler	Crawls a website using Apify’s website-content-crawler actor.
+web_scrapper	Scrapes a website using Apify’s web-scraper actor.
+
+
+
+Tools
+Arxiv
+ArxivTools enable an Agent to search for publications on Arxiv.
+​
+Prerequisites
+The following example requires the arxiv and pypdf libraries.
+
+Copy
+
+Ask AI
+pip install -U arxiv pypdf
+​
+Example
+The following agent will run seach arXiv for “language models” and print the response.
+cookbook/tools/arxiv_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.arxiv_toolkit import ArxivToolkit
+
+agent = Agent(tools=[ArxivToolkit()], show_tool_calls=True)
+agent.print_response("Search arxiv for 'language models'", markdown=True)
+​
+Toolkit Params
+Parameter	Type	Default	Description
+search_arxiv	bool	True	Enables the functionality to search the arXiv database.
+read_arxiv_papers	bool	True	Allows reading of arXiv papers directly.
+download_dir	Path	-	Specifies the directory path where downloaded files will be saved.
+​
+Toolkit Functions
+Function	Description
+search_arxiv_and_update_knowledge_base	This function searches arXiv for a topic, adds the results to the knowledge base and returns them.
+search_arxiv	Searches arXiv for a query.
+
+
+
+Tools
+AWS Lambda
+​
+Prerequisites
+The following example requires the boto3 library.
+
+Copy
+
+Ask AI
+pip install openai boto3
+​
+Example
+The following agent will use AWS Lambda to list all Lambda functions in our AWS account and invoke a specific Lambda function.
+cookbook/tools/aws_lambda_tools.py
+
+Copy
+
+Ask AI
+
+from phi.agent import Agent
+from phi.tools.aws_lambda import AWSLambdaTool
+
+
+# Create an Agent with the AWSLambdaTool
+agent = Agent(
+    tools=[AWSLambdaTool(region_name="us-east-1")],
+    name="AWS Lambda Agent",
+    show_tool_calls=True,
+)
+
+# Example 1: List all Lambda functions
+agent.print_response("List all Lambda functions in our AWS account", markdown=True)
+
+# Example 2: Invoke a specific Lambda function
+agent.print_response("Invoke the 'hello-world' Lambda function with an empty payload", markdown=True)
+​
+Toolkit Params
+Parameter	Type	Default	Description
+region_name	str	"us-east-1"	AWS region name where Lambda functions are located.
+​
+Toolkit Functions
+Function	Description
+list_functions	Lists all Lambda functions available in the AWS account.
+invoke_function	Invokes a specific Lambda function with an optional payload. Takes function_name and optional payload parameters.
+
+
+
+Calculator
+Calculator enables an Agent to perform mathematical calculations.
+​
+Example
+The following agent will calculate the result of 10*5 and then raise it to the power of 2:
+cookbook/tools/calculator_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.calculator import Calculator
+
+agent = Agent(
+    tools=[
+        Calculator(
+            add=True,
+            subtract=True,
+            multiply=True,
+            divide=True,
+            exponentiate=True,
+            factorial=True,
+            is_prime=True,
+            square_root=True,
+        )
+    ],
+    show_tool_calls=True,
+    markdown=True,
+)
+agent.print_response("What is 10*5 then to the power of 2, do it step by step")
+​
+Toolkit Params
+Parameter	Type	Default	Description
+add	bool	True	Enables the functionality to perform addition.
+subtract	bool	True	Enables the functionality to perform subtraction.
+multiply	bool	True	Enables the functionality to perform multiplication.
+divide	bool	True	Enables the functionality to perform division.
+exponentiate	bool	False	Enables the functionality to perform exponentiation.
+factorial	bool	False	Enables the functionality to calculate the factorial of a number.
+is_prime	bool	False	Enables the functionality to check if a number is prime.
+square_root	bool	False	Enables the functionality to calculate the square root of a number.
+​
+Toolkit Functions
+Function	Description
+add	Adds two numbers and returns the result.
+subtract	Subtracts the second number from the first and returns the result.
+multiply	Multiplies two numbers and returns the result.
+divide	Divides the first number by the second and returns the result. Handles division by zero.
+exponentiate	Raises the first number to the power of the second number and returns the result.
+factorial	Calculates the factorial of a number and returns the result. Handles negative numbers.
+is_prime	Checks if a number is prime and returns the result.
+square_root	Calculates the square root of a number and returns the result. Handles negative numbers.
+
+
+
+
+Tools
+Cal.com
+​
+Prerequisites
+The following example requires the pytz and requests libraries.
+
+Copy
+
+Ask AI
+pip install requests pytz
+
+Copy
+
+Ask AI
+export CALCOM_API_KEY="your_api_key"
+export CALCOM_EVENT_TYPE_ID="your_event_type_id"
+​
+Example
+The following agent will use Cal.com to list all events in your Cal.com account for tomorrow.
+cookbook/tools/calcom_tools.py
+
+Copy
+
+Ask AI
+
+agent = Agent(
+    name="Calendar Assistant",
+    instructions=[
+        f"You're scheduing assistant. Today is {datetime.now()}.",
+        "You can help users by:",
+        "- Finding available time slots",
+        "- Creating new bookings",
+        "- Managing existing bookings (view, reschedule, cancel) ",
+        "- Getting booking details",
+        "- IMPORTANT: In case of rescheduling or cancelling booking, call the get_upcoming_bookings function to get the booking uid. check available slots before making a booking for given time",
+        "Always confirm important details before making bookings or changes.",
+    ],
+    model=OpenAIChat(id="gpt-4"),
+    tools=[CalCom(user_timezone="America/New_York")],
+    show_tool_calls=True,
+    markdown=True,
+)
+
+agent.print_response("What are my bookings for tomorrow?")
+​
+Toolkit Params
+Parameter	Type	Default	Description
+api_key	str	None	Cal.com API key
+event_type_id	int	None	Event type ID for scheduling
+user_timezone	str	None	User’s timezone (e.g. “America/New_York”)
+get_available_slots	bool	True	Enable getting available time slots
+create_booking	bool	True	Enable creating new bookings
+get_upcoming_bookings	bool	True	Enable getting upcoming bookings
+reschedule_booking	bool	True	Enable rescheduling bookings
+cancel_booking	bool	True	Enable canceling bookings
+​
+Toolkit Functions
+Function	Description
+get_available_slots	Gets available time slots for a given date range
+create_booking	Creates a new booking with provided details
+get_upcoming_bookings	Gets list of upcoming bookings
+get_booking_details	Gets details for a specific booking
+reschedule_booking	Reschedules an existing booking
+cancel_booking	Cancels an existing booking
+
+
+
+
+Tools
+Crawl4AI
+Crawl4aiTools enable an Agent to perform web crawling and scraping tasks using the Crawl4ai library.
+​
+Prerequisites
+The following example requires the crawl4ai library.
+
+Copy
+
+Ask AI
+pip install -U crawl4ai
+​
+Example
+The following agent will scrape the content from the https://github.com/agno-agi/phidata webpage:
+cookbook/tools/crawl4ai_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.crawl4ai_tools import Crawl4aiTools
+
+agent = Agent(tools=[Crawl4aiTools(max_length=None)], show_tool_calls=True)
+agent.print_response("Tell me about https://github.com/agno-agi/phidata.")
+​
+Toolkit Params
+Parameter	Type	Default	Description
+max_length	int	1000	Specifies the maximum length of the text from the webpage to be returned.
+​
+Toolkit Functions
+Function	Description
+web_crawler	Crawls a website using crawl4ai’s WebCrawler. Parameters include ‘url’ for the URL to crawl and an optional ‘max_length’ to limit the length of extracted content. The default value for ‘max_length’ is 1000.
+
+
+
+Tools
+CSV
+CsvTools enable an Agent to read and write CSV files.
+​
+Example
+The following agent will download the IMDB csv file and allow the user to query it using a CLI app.
+cookbook/tools/csv_tools.py
+
+Copy
+
+Ask AI
+import httpx
+from pathlib import Path
+from phi.agent import Agent
+from phi.tools.csv_tools import CsvTools
+
+url = "https://phidata-public.s3.amazonaws.com/demo_data/IMDB-Movie-Data.csv"
+response = httpx.get(url)
+
+imdb_csv = Path(__file__).parent.joinpath("wip").joinpath("imdb.csv")
+imdb_csv.parent.mkdir(parents=True, exist_ok=True)
+imdb_csv.write_bytes(response.content)
+
+agent = Agent(
+    tools=[CsvTools(csvs=[imdb_csv])],
+    markdown=True,
+    show_tool_calls=True,
+    instructions=[
+        "First always get the list of files",
+        "Then check the columns in the file",
+        "Then run the query to answer the question",
+    ],
+)
+agent.cli_app(stream=False)
+​
+Toolkit Params
+Parameter	Type	Default	Description
+csvs	List[Union[str, Path]]	-	A list of CSV files or paths to be processed or read.
+row_limit	int	-	The maximum number of rows to process from each CSV file.
+read_csvs	bool	True	Enables the functionality to read data from specified CSV files.
+list_csvs	bool	True	Enables the functionality to list all available CSV files.
+query_csvs	bool	True	Enables the functionality to execute queries on data within CSV files.
+read_column_names	bool	True	Enables the functionality to read the column names from the CSV files.
+duckdb_connection	Any	-	Specifies a connection instance for DuckDB database operations.
+duckdb_kwargs	Dict[str, Any]	-	A dictionary of keyword arguments for configuring DuckDB operations.
+​
+Toolkit Functions
+Function	Description
+list_csv_files	Lists all available CSV files.
+read_csv_file	This function reads the contents of a csv file
+get_columns	This function returns the columns of a csv file
+query_csv_file	This function queries the contents of a csv file
+
+
+
+Tools
+DuckDb
+DuckDbTools enable an Agent to run SQL and analyze data using DuckDb.
+​
+Prerequisites
+The following example requires DuckDB library. To install DuckDB, run the following command:
+
+Copy
+
+Ask AI
+pip install duckdb
+For more installation options, please refer to DuckDB documentation.
+​
+Example
+The following agent will analyze the movies file using SQL and return the result.
+cookbook/tools/duckdb_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.duckdb import DuckDbTools
+
+agent = Agent(
+    tools=[DuckDbTools()],
+    show_tool_calls=True,
+    system_prompt="Use this file for Movies data: https://phidata-public.s3.amazonaws.com/demo_data/IMDB-Movie-Data.csv",
+)
+agent.print_response("What is the average rating of movies?", markdown=True, stream=False)
+​
+Toolkit Params
+Parameter	Type	Default	Description
+db_path	str	-	Specifies the path to the database file.
+connection	DuckDBPyConnection	-	Provides an existing DuckDB connection object.
+init_commands	List	-	A list of initial SQL commands to run on database connection.
+read_only	bool	False	Configures the database connection to be read-only.
+config	dict	-	Configuration options for the database connection.
+run_queries	bool	True	Determines whether to run SQL queries during the operation.
+inspect_queries	bool	False	Enables inspection of SQL queries without executing them.
+create_tables	bool	True	Allows creation of tables in the database during the operation.
+summarize_tables	bool	True	Enables summarization of table data during the operation.
+export_tables	bool	False	Allows exporting tables to external formats during the operation.
+​
+Toolkit Functions
+Function	Description
+show_tables	Function to show tables in the database
+describe_table	Function to describe a table
+inspect_query	Function to inspect a query and return the query plan. Always inspect your query before running them.
+run_query	Function that runs a query and returns the result.
+summarize_table	Function to compute a number of aggregates over a table. The function launches a query that computes a number of aggregates over all columns, including min, max, avg, std and approx_unique.
+get_table_name_from_path	Get the table name from a path
+create_table_from_path	Creates a table from a path
+export_table_to_path	Save a table in a desired format (default: parquet). If the path is provided, the table will be saved under that path. Eg: If path is /tmp, the table will be saved as /tmp/table.parquet. Otherwise it will be saved in the current directory
+load_local_path_to_table	Load a local file into duckdb
+load_local_csv_to_table	Load a local CSV file into duckdb
+load_s3_path_to_table	Load a file from S3 into duckdb
+load_s3_csv_to_table	Load a CSV file from S3 into duckdb
+create_fts_index	Create a full text search index on a table
+full_text_search	Full text Search in a table column for a specific text/keyword
+
+
+Tools
+DuckDuckGo
+DuckDuckGo enables an Agent to search the web for information.
+​
+Prerequisites
+The following example requires the duckduckgo-search library. To install DuckDuckGo, run the following command:
+
+Copy
+
+Ask AI
+pip install -U duckduckgo-search
+​
+Example
+cookbook/tools/duckduckgo.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.duckduckgo import DuckDuckGo
+
+agent = Agent(tools=[DuckDuckGo()], show_tool_calls=True)
+agent.print_response("Whats happening in France?", markdown=True)
+​
+Toolkit Params
+Parameter	Type	Default	Description
+search	bool	True	Enables the use of the duckduckgo_search function to search DuckDuckGo for a query.
+news	bool	True	Enables the use of the duckduckgo_news function to fetch the latest news via DuckDuckGo.
+fixed_max_results	int	-	Sets a fixed number of maximum results to return. No default is provided, must be specified if used.
+headers	Any	-	Accepts any type of header values to be sent with HTTP requests.
+proxy	str	-	Specifies a single proxy address as a string to be used for the HTTP requests.
+proxies	Any	-	Accepts a dictionary of proxies to be used for HTTP requests.
+timeout	int	10	Sets the timeout for HTTP requests, in seconds.
+​
+Toolkit Functions
+Function	Description
+duckduckgo_search	Use this function to search DuckDuckGo for a query.
+duckduckgo_news	Use this function to get the latest news from DuckDuckGo.
+
+
+Tools
+Email
+EmailTools enable an Agent to send an email to a user. The Agent can send an email to a user with a specific subject and body.
+​
+Example
+cookbook/tools/email_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.email import EmailTools
+
+receiver_email = "<receiver_email>"
+sender_email = "<sender_email>"
+sender_name = "<sender_name>"
+sender_passkey = "<sender_passkey>"
+
+agent = Agent(
+    tools=[
+        EmailTools(
+            receiver_email=receiver_email,
+            sender_email=sender_email,
+            sender_name=sender_name,
+            sender_passkey=sender_passkey,
+        )
+    ]
+)
+agent.print_response("send an email to <receiver_email>")
+​
+Toolkit Params
+Parameter	Type	Default	Description
+receiver_email	str	-	The email address of the receiver.
+sender_name	str	-	The name of the sender.
+sender_email	str	-	The email address of the sender.
+sender_passkey	str	-	The passkey for the sender’s email.
+​
+Toolkit Functions
+Function	Description
+email_user	Emails the user with the given subject and body. Currently works with Gmail.
+
+
+
+Tools
+Exa
+ExaTools enable an Agent to search the web using Exa.
+​
+Prerequisites
+The following examples requires the exa-client library and an API key which can be obtained from Exa.
+
+Copy
+
+Ask AI
+pip install -U exa-client
+
+Copy
+
+Ask AI
+export EXA_API_KEY=***
+​
+Example
+The following agent will run seach exa for AAPL news and print the response.
+cookbook/tools/exa_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.exa import ExaTools
+
+agent = Agent(tools=[ExaTools(include_domains=["cnbc.com", "reuters.com", "bloomberg.com"])], show_tool_calls=True)
+agent.print_response("Search for AAPL news", markdown=True)
+​
+Toolkit Params
+Parameter	Type	Default	Description
+api_key	str	-	API key for authentication purposes.
+search	bool	False	Determines whether to enable search functionality.
+search_with_contents	bool	True	Indicates whether to include contents in the search results.
+show_results	bool	False	Controls whether to display search results directly.
+​
+Toolkit Functions
+Function	Description
+search_exa	Searches Exa for a query.
+search_exa_with_contents	Searches Exa for a query and returns the contents from the search results.
+
+
+
+Tools
+File
+FileTools enable an Agent to read and write files on the local file system.
+​
+Example
+The following agent will generate an answer and save it in a file.
+cookbook/tools/file_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.file import FileTools
+
+agent = Agent(tools=[FileTools()], show_tool_calls=True)
+agent.print_response("What is the most advanced LLM currently? Save the answer to a file.", markdown=True)
+​
+Toolkit Params
+Name	Type	Default	Description
+base_dir	Path	-	Specifies the base directory path for file operations.
+save_files	bool	True	Determines whether files should be saved during the operation.
+read_files	bool	True	Allows reading from files during the operation.
+list_files	bool	True	Enables listing of files in the specified directory.
+​
+Toolkit Functions
+Name	Description
+save_file	Saves the contents to a file called file_name and returns the file name if successful.
+read_file	Reads the contents of the file file_name and returns the contents if successful.
+list_files	Returns a list of files in the base directory
+
+
+
+Tools
+Giphy
+GiphyTools enables an Agent to search for GIFs on GIPHY.
+​
+Prerequisites
+
+Copy
+
+Ask AI
+export GIPHY_API_KEY=***
+​
+Example
+The following agent will search GIPHY for a GIF appropriate for a birthday message.
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.tools.giphy import GiphyTools
+
+
+gif_agent = Agent(
+    name="Gif Generator Agent",
+    model=OpenAIChat(id="gpt-4o"),
+    tools=[GiphyTools()],
+    description="You are an AI agent that can generate gifs using Giphy.",
+)
+
+gif_agent.print_response("I want a gif to send to a friend for their birthday.")
+​
+Toolkit Params
+Parameter	Type	Default	Description
+api_key	str	None	If you want to manually supply the GIPHY API key.
+limit	int	1	The number of GIFs to return in a search.
+​
+Toolkit Functions
+Function	Description
+search_gifs	Searches GIPHY for a GIF based on the query string
+
+
+
+Tools
+Google Search
+GoogleSearch enables an Agent to perform web crawling and scraping tasks.
+​
+Prerequisites
+The following examples requires the googlesearch and pycountry libraries.
+
+Copy
+
+Ask AI
+pip install -U googlesearch-python pycountry
+​
+Example
+The following agent will search Google for the latest news about “Mistral AI”:
+cookbook/tools/googlesearch_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.googlesearch import GoogleSearch
+
+agent = Agent(
+    tools=[GoogleSearch()],
+    description="You are a news agent that helps users find the latest news.",
+    instructions=[
+        "Given a topic by the user, respond with 4 latest news items about that topic.",
+        "Search for 10 news items and select the top 4 unique items.",
+        "Search in English and in French.",
+    ],
+    show_tool_calls=True,
+    debug_mode=True,
+)
+agent.print_response("Mistral AI", markdown=True)
+​
+Toolkit Params
+Parameter	Type	Default	Description
+fixed_max_results	int	None	Optional fixed maximum number of results to return.
+fixed_language	str	None	Optional fixed language for the requests.
+headers	Any	None	Optional headers to include in the requests.
+proxy	str	None	Optional proxy to be used for the requests.
+timeout	int	None	Optional timeout for the requests, in seconds.
+​
+Toolkit Functions
+Function	Description
+google_search	Searches Google for a specified query. Parameters include query for the search term, max_results for the maximum number of results (default is 5), and language for the language of the search results (default is “en”). Returns the search results as a JSON formatted string.
+
+
+
+Tools
+Newspaper
+NewspaperTools enable an Agent to read news articles using the Newspaper4k library.
+​
+Prerequisites
+The following example requires the newspaper3k library.
+
+Copy
+
+Ask AI
+pip install -U newspaper3k
+​
+Example
+The following agent will summarize the wikipedia article on language models.
+cookbook/tools/newspaper_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.newspaper_tools import NewspaperTools
+
+agent = Agent(tools=[NewspaperTools()])
+agent.print_response("Please summarize https://en.wikipedia.org/wiki/Language_model")
+​
+Toolkit Params
+Parameter	Type	Default	Description
+get_article_text	bool	True	Enables the functionality to retrieve the text of an article.
+​
+Toolkit Functions
+Function	Description
+get_article_text	Retrieves the text of an article from a specified URL. Parameters include url for the URL of the article. Returns the text of the article or an error message if the retrieval fails.
+
+
+
+Tools
+Newspaper4k
+Newspaper4k enables an Agent to read news articles using the Newspaper4k library.
+​
+Prerequisites
+The following example requires the newspaper4k and lxml_html_clean libraries.
+
+Copy
+
+Ask AI
+pip install -U newspaper4k lxml_html_clean
+​
+Example
+The following agent will summarize the article: https://www.rockymountaineer.com/blog/experience-icefields-parkway-scenic-drive-lifetime.
+cookbook/tools/newspaper4k_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.newspaper4k import Newspaper4k
+
+agent = Agent(tools=[Newspaper4k()], debug_mode=True, show_tool_calls=True)
+agent.print_response("Please summarize https://www.rockymountaineer.com/blog/experience-icefields-parkway-scenic-drive-lifetime")
+​
+Toolkit Params
+Parameter	Type	Default	Description
+read_article	bool	True	Enables the functionality to read the full content of an article.
+include_summary	bool	False	Specifies whether to include a summary of the article along with the full content.
+article_length	int	-	The maximum length of the article or its summary to be processed or returned.
+​
+Toolkit Functions
+Function	Description
+get_article_data	This function reads the full content and data of an article.
+read_article	This function reads the full content of an article.
+
+
+Tools
+OpenBB
+OpenBBTools enable an Agent to provide information about stocks and companies.
+cookbook/tools/openbb_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.openbb_tools import OpenBBTools
+
+
+agent = Agent(tools=[OpenBBTools()], debug_mode=True, show_tool_calls=True)
+
+# Example usage showing stock analysis
+agent.print_response(
+    "Get me the current stock price and key information for Apple (AAPL)"
+)
+
+# Example showing market analysis
+agent.print_response(
+    "What are the top gainers in the market today?"
+)
+
+# Example showing economic indicators
+agent.print_response(
+    "Show me the latest GDP growth rate and inflation numbers for the US"
+)
+​
+Toolkit Params
+Parameter	Type	Default	Description
+read_article	bool	True	Enables the functionality to read the full content of an article.
+include_summary	bool	False	Specifies whether to include a summary of the article along with the full content.
+article_length	int	-	The maximum length of the article or its summary to be processed or returned.
+​
+Toolkit Functions
+Function	Description
+get_stock_price	This function gets the current stock price for a stock symbol or list of symbols.
+search_company_symbol	This function searches for the stock symbol of a company.
+get_price_targets	This function gets the price targets for a stock symbol or list of symbols.
+get_company_news	This function gets the latest news for a stock symbol or list of symbols.
+get_company_profile	This function gets the company profile for a stock symbol or list of symbols.
+
+
+
+Tools
+Pandas
+PandasTools enable an Agent to perform data manipulation tasks using the Pandas library.
+cookbook/tools/pandas_tool.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.pandas import PandasTools
+
+# Create an agent with PandasTools
+agent = Agent(tools=[PandasTools()])
+
+# Example: Create a dataframe with sample data and get the first 5 rows
+agent.print_response("""
+Please perform these tasks:
+1. Create a pandas dataframe named 'sales_data' using DataFrame() with this sample data:
+   {'date': ['2023-01-01', '2023-01-02', '2023-01-03', '2023-01-04', '2023-01-05'],
+    'product': ['Widget A', 'Widget B', 'Widget A', 'Widget C', 'Widget B'],
+    'quantity': [10, 15, 8, 12, 20],
+    'price': [9.99, 15.99, 9.99, 12.99, 15.99]}
+2. Show me the first 5 rows of the sales_data dataframe
+""")
+​
+Toolkit Params
+Parameter	Type	Default	Description
+dataframes	Dict[str, pd.DataFrame]	{}	A dictionary to store Pandas DataFrames, keyed by their names.
+create_pandas_dataframe	function	-	Registers a function to create a Pandas DataFrame.
+run_dataframe_operation	function	-	Registers a function to run operations on a Pandas DataFrame.
+​
+Toolkit Functions
+Function	Description
+create_pandas_dataframe	Creates a Pandas DataFrame named dataframe_name by using the specified function create_using_function with parameters function_parameters. Parameters include ‘dataframe_name’ for the name of the DataFrame, ‘create_using_function’ for the function to create it (e.g., ‘read_csv’), and ‘function_parameters’ for the arguments required by the function. Returns the name of the created DataFrame if successful, otherwise returns an error message.
+run_dataframe_operation	Runs a specified operation operation on a DataFrame dataframe_name with the parameters operation_parameters. Parameters include ‘dataframe_name’ for the DataFrame to operate on, ‘operation’ for the operation to perform (e.g., ‘head’, ‘tail’), and ‘operation_parameters’ for the arguments required by the operation. Returns the result of the operation if successful, otherwise returns an error message.
+
+
+
+Tools
+Python
+PythonTools enable an Agent to write and run python code.
+​
+Example
+The following agent will write a python script that creates the fibonacci series, save it to a file, run it and return the result.
+cookbook/tools/python_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.python import PythonTools
+
+agent = Agent(tools=[PythonTools()], show_tool_calls=True)
+agent.print_response("Write a python script for fibonacci series and display the result till the 10th number")
+​
+Toolkit Params
+Parameter	Type	Default	Description
+base_dir	Path	None	Specifies the base directory for operations. Default is None, indicating the current working directory.
+save_and_run	bool	True	If True, saves and runs the code. Useful for execution of scripts after saving.
+pip_install	bool	False	Enables pip installation of required packages before running the code.
+run_code	bool	False	Determines whether the code should be executed.
+list_files	bool	False	If True, lists all files in the specified base directory.
+run_files	bool	False	If True, runs the Python files found in the specified directory.
+read_files	bool	False	If True, reads the contents of the files in the specified directory.
+safe_globals	dict	-	Specifies a dictionary of global variables that are considered safe to use during the execution.
+safe_locals	dict	-	Specifies a dictionary of local variables that are considered safe to use during the execution.
+​
+Toolkit Functions
+Function	Description
+save_to_file_and_run	This function saves Python code to a file called file_name and then runs it. If successful, returns the value of variable_to_return if provided otherwise returns a success message. If failed, returns an error message. Make sure the file_name ends with .py
+run_python_file_return_variable	This function runs code in a Python file. If successful, returns the value of variable_to_return if provided otherwise returns a success message. If failed, returns an error message.
+read_file	Reads the contents of the file file_name and returns the contents if successful.
+list_files	Returns a list of files in the base directory
+run_python_code	This function runs Python code in the current environment. If successful, returns the value of variable_to_return if provided otherwise returns a success message. If failed, returns an error message.
+pip_install_package	This function installs a package using pip in the current environment. If successful, returns a success message. If failed, returns an error message.
+
+
+
+
+Tools
+Sleep
+​
+Example
+The following agent will use the sleep tool to pause execution for a given number of seconds.
+cookbook/tools/sleep_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.sleep import Sleep
+
+# Create an Agent with the Sleep tool
+agent = Agent(tools=[Sleep()], name="Sleep Agent")
+
+# Example 1: Sleep for 2 seconds
+agent.print_response("Sleep for 2 seconds")
+
+# Example 2: Sleep for a longer duration
+agent.print_response("Sleep for 5 seconds")
+​
+Toolkit Params
+Parameter	Type	Default	Description
+name	str	"sleep"	The name of the tool
+​
+Toolkit Functions
+Function	Description
+sleep	Pauses execution for a specified number of seconds
+
+
+Tools
+Tavily
+TavilyTools enable an Agent to search the web using the Tavily API.
+​
+Prerequisites
+The following examples requires the tavily-python library and an API key from Tavily.
+
+Copy
+
+Ask AI
+pip install -U tavily-python
+
+Copy
+
+Ask AI
+export TAVILY_API_KEY=***
+​
+Example
+The following agent will run a search on Tavily for “language models” and print the response.
+cookbook/tools/tavily_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.tavily import TavilyTools
+
+agent = Agent(tools=[TavilyTools()], show_tool_calls=True)
+agent.print_response("Search tavily for 'language models'", markdown=True)
+​
+Toolkit Params
+Parameter	Type	Default	Description
+api_key	str	-	API key for authentication. If not provided, will check TAVILY_API_KEY environment variable.
+search	bool	True	Enables search functionality.
+max_tokens	int	6000	Maximum number of tokens to use in search results.
+include_answer	bool	True	Whether to include an AI-generated answer summary in the response.
+search_depth	Literal['basic', 'advanced']	'advanced'	Depth of search - ‘basic’ for faster results or ‘advanced’ for more comprehensive search.
+format	Literal['json', 'markdown']	'markdown'	Output format - ‘json’ for raw data or ‘markdown’ for formatted text.
+use_search_context	bool	False	Whether to use Tavily’s search context API instead of regular search.
+​
+Toolkit Functions
+Function	Description
+web_search_using_tavily	Searches the web for a query using Tavily API. Takes a query string and optional max_results parameter (default 5). Returns results in specified format with titles, URLs, content and relevance scores.
+web_search_with_tavily	Alternative search function that uses Tavily’s search context API. Takes a query string and returns contextualized search results. Only available if use_search_context is True.
+
+
+
+Tools
+Website
+WebsiteTools enable an Agent to parse a website and add its contents to the knowledge base.
+​
+Prerequisites
+The following example requires the beautifulsoup4 library.
+
+Copy
+
+Ask AI
+pip install -U beautifulsoup4
+​
+Example
+The following agent will read the contents of a website and add it to the knowledge base.
+cookbook/tools/website_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.website import WebsiteTools
+
+agent = Agent(tools=[WebsiteTools()], show_tool_calls=True)
+agent.print_response("Search web page: 'https://docs.phidata.com/introduction'", markdown=True)
+​
+Toolkit Params
+Parameter	Type	Default	Description
+knowledge_base	WebsiteKnowledgeBase	-	The knowledge base associated with the website, containing various data and resources linked to the website’s content.
+​
+Toolkit Functions
+Function	Description
+add_website_to_knowledge_base	This function adds a website’s content to the knowledge base. NOTE: The website must start with https:// and should be a valid website. Use this function to get information about products from the internet.
+read_url	This function reads a URL and returns the contents.
+
+
+
+Tools
+Youtube
+YouTubeTools enable an Agent to access captions and metadata of YouTube videos, when provided with a video URL.
+​
+Prerequisites
+The following example requires the youtube_transcript_api library.
+
+Copy
+
+Ask AI
+pip install -U youtube_transcript_api
+​
+Example
+The following agent will provide a summary of a YouTube video.
+cookbook/tools/youtube_tools.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.tools.youtube_tools import YouTubeTools
+
+agent = Agent(
+    tools=[YouTubeTools()],
+    show_tool_calls=True,
+    description="You are a YouTube agent. Obtain the captions of a YouTube video and answer questions.",
+)
+
+agent.print_response("Summarize this video https://www.youtube.com/watch?v=Iv9dewmcFbs&t", markdown=True)
+​
+Toolkit Params
+Param	Type	Default	Description
+get_video_captions	bool	True	Enables the functionality to retrieve video captions.
+get_video_data	bool	True	Enables the functionality to retrieve video metadata and other related data.
+languages	List[str]	-	Specifies the list of languages for which data should be retrieved, if applicable.
+​
+Toolkit Functions
+Function	Description
+get_youtube_video_captions	This function retrieves the captions of a YouTube video.
+get_youtube_video_data	This function retrieves the metadata of a YouTube video.
+
+
+
+Knowledge
+Introduction
+A knowledge base is a database of information that an agent can search to improve its responses. This information is stored in a vector database and provides agents with business context, helping them respond in a context-aware manner. The general syntax is:
+
+Copy
+
+Ask AI
+from phi.agent import Agent, AgentKnowledge
+
+# Create a knowledge base for the Agent
+knowledge_base = AgentKnowledge(vector_db=...)
+
+# Add information to the knowledge base
+knowledge_base.load_text("The sky is blue")
+
+# Add the knowledge base to the Agent and
+# give it a tool to search the knowledge base as needed
+agent = Agent(knowledge=knowledge_base, search_knowledge=True)
+​
+Vector Databases
+While any type of storage can act as a knowledge base, vector databases offer the best solution for retrieving relevant results from dense information quickly. Here’s how vector databases are used with Agents:
+1
+Chunk the information
+
+Break down the knowledge into smaller chunks to ensure our search query returns only relevant results.
+2
+Load the knowledge base
+
+Convert the chunks into embedding vectors and store them in a vector database.
+3
+Search the knowledge base
+
+When the user sends a message, we convert the input message into an embedding and “search” for nearest neighbors in the vector database.
+​
+Loading the Knowledge Base
+Before you can use a knowledge base, it needs to be loaded with embeddings that will be used for retrieval. Use one of the following knowledge bases to simplify the chunking, loading, searching and optimization process:
+ArXiv knowledge base: Load ArXiv papers to a knowledge base
+Combined knowledge base: Combine multiple knowledge bases into 1
+CSV knowledge base: Load CSV files to a knowledge base
+Document knowledge base: Load local docx files to a knowledge base
+JSON knowledge base: Load JSON files to a knowledge base
+LangChain knowledge base: Use a Langchain retriever as a knowledge base
+PDF knowledge base: Load local PDF files to a knowledge base
+PDF URL knowledge base: Load PDF files from a URL to a knowledge base
+S3 PDF knowledge base: Load PDF files from S3 to a knowledge base
+S3 Text knowledge base: Load text files from S3 to a knowledge base
+Text knowledge base: Load text/docx files to a knowledge base
+Website knowledge base: Load website data to a knowledge base
+Wikipedia knowledge base: Load wikipedia articles to a knowledge base
+
+
+Knowledge
+ArXiv Knowledge Base
+The ArxivKnowledgeBase reads Arxiv articles, converts them into vector embeddings and loads them to a vector databse.
+​
+Usage
+We are using a local PgVector database for this example. Make sure it’s running
+
+Copy
+
+Ask AI
+pip install arxiv
+knowledge_base.py
+
+Copy
+
+Ask AI
+from phi.knowledge.arxiv import ArxivKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+knowledge_base = ArxivKnowledgeBase(
+    queries=["Generative AI", "Machine Learning"],
+    # Table name: ai.arxiv_documents
+    vector_db=PgVector(
+        table_name="arxiv_documents",
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    ),
+)
+Then use the knowledge_base with an Agent:
+agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from knowledge_base import knowledge_base
+
+agent = Agent(
+    knowledge=knowledge_base,
+    search_knowledge=True,
+)
+agent.knowledge.load(recreate=False)
+
+agent.print_response("Ask me about something from the knowledge base")
+​
+Params
+Parameter	Type	Default	Description
+queries	List[str]	-	Queries to search
+reader	ArxivReader	ArxivReader()	A ArxivReader that reads the articles and converts them into Documents for the vector database.
+vector_db	VectorDb	-	Vector Database for the Knowledge Base.
+num_documents	int	5	Number of documents to return on search.
+optimize_on	int	-	Number of documents to optimize the vector db on.
+chunking_strategy	ChunkingStrategy	FixedSizeChunking	The chunking strategy to use.
+
+
+
+Knowledge
+Combined KnowledgeBase
+The CombinedKnowledgeBase combines multiple knowledge bases into 1 and is used when your app needs information using multiple sources.
+​
+Usage
+We are using a local PgVector database for this example. Make sure it’s running
+
+Copy
+
+Ask AI
+pip install pypdf bs4
+knowledge_base.py
+
+Copy
+
+Ask AI
+from phi.knowledge.combined import CombinedKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+url_pdf_knowledge_base = PDFUrlKnowledgeBase(
+    urls=["pdf_url"],
+    # Table name: ai.pdf_documents
+    vector_db=PgVector(
+        table_name="pdf_documents",
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    ),
+)
+
+website_knowledge_base = WebsiteKnowledgeBase(
+    urls=["https://docs.phidata.com/introduction"],
+    # Number of links to follow from the seed URLs
+    max_links=10,
+    # Table name: ai.website_documents
+    vector_db=PgVector(
+        table_name="website_documents",
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    ),
+)
+
+local_pdf_knowledge_base = PDFKnowledgeBase(
+    path="data/pdfs",
+    # Table name: ai.pdf_documents
+    vector_db=PgVector(
+        table_name="pdf_documents",
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    ),
+    reader=PDFReader(chunk=True),
+)
+
+knowledge_base = CombinedKnowledgeBase(
+    sources=[
+        url_pdf_knowledge_base,
+        website_knowledge_base,
+        local_pdf_knowledge_base,
+    ],
+    vector_db=PgVector(
+        # Table name: ai.combined_documents
+        table_name="combined_documents",
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    ),
+)
+Then use the knowledge_base with an Agent:
+agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from knowledge_base import knowledge_base
+
+agent = Agent(
+    knowledge=knowledge_base,
+    search_knowledge=True,
+)
+agent.knowledge.load(recreate=False)
+
+agent.print_response("Ask me about something from the knowledge base")
+​
+Params
+Parameter	Type	Default	Description
+sources	List[AgentKnowledge]	-	List of Agent knowledge bases.
+reader	Reader	-	A Reader that converts the content of the documents into Documents for the vector database.
+vector_db	VectorDb	-	Vector Database for the Knowledge Base.
+num_documents	int	5	Number of documents to return on search.
+optimize_on	int	-	Number of documents to optimize the vector db on.
+chunking_strategy	ChunkingStrategy	FixedSizeChunking	The chunking strategy to use.
+
+
+Knowledge
+Docx Knowledge Base
+The DocxKnowledgeBase reads local docx files, converts them into vector embeddings and loads them to a vector databse.
+​
+Usage
+We are using a local PgVector database for this example. Make sure it’s running
+
+Copy
+
+Ask AI
+pip install textract
+
+Copy
+
+Ask AI
+from phi.knowledge.docx import DocxKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+knowledge_base = DocxKnowledgeBase(
+    path="data/docs",
+    # Table name: ai.docx_documents
+    vector_db=PgVector(
+        table_name="docx_documents",
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    ),
+)
+Then use the knowledge_base with an Agent:
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from knowledge_base import knowledge_base
+
+agent = Agent(
+    knowledge=knowledge_base,
+    search_knowledge=True,
+)
+agent.knowledge.load(recreate=False)
+
+agent.print_response("Ask me about something from the knowledge base")
+​
+Params
+Parameter	Type	Default	Description
+path	Union[str, Path]	-	Path to docx files. Can point to a single docx file or a directory of docx files.
+formats	List[str]	[".doc", ".docx"]	Formats accepted by this knowledge base.
+reader	DocxReader	DocxReader()	A DocxReader that converts the docx files into Documents for the vector database.
+vector_db	VectorDb	-	Vector Database for the Knowledge Base.
+num_documents	int	5	Number of documents to return on search.
+optimize_on	int	-	Number of documents to optimize the vector db on.
+chunking_strategy	ChunkingStrategy	FixedSizeChunking	The chunking strategy to use.
+
+
+Knowledge
+Document Knowledge Base
+The DocumentKnowledgeBase reads local docs files, converts them into vector embeddings and loads them to a vector databse.
+​
+Usage
+We are using a local PgVector database for this example. Make sure it’s running
+
+Copy
+
+Ask AI
+pip install textract
+
+Copy
+
+Ask AI
+from phi.knowledge.document import DocumentKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+knowledge_base = DocumentKnowledgeBase(
+    path="data/docs",
+    # Table name: ai.documents
+    vector_db=PgVector(
+        table_name="documents",
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    ),
+)
+Then use the knowledge_base with an Agent:
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from knowledge_base import knowledge_base
+
+agent = Agent(
+    knowledge=knowledge_base,
+    search_knowledge=True,
+)
+agent.knowledge.load(recreate=False)
+
+agent.print_response("Ask me about something from the knowledge base")
+​
+Params
+Parameter	Type	Default	Description
+documents	List[Document]	-	List of documents to load into the vector database.
+vector_db	VectorDb	-	Vector Database for the Knowledge Base.
+reader	Reader	-	A Reader that converts the content of the documents into Documents for the vector database.
+num_documents	int	5	Number of documents to return on search.
+optimize_on	int	-	Number of documents to optimize the vector db on.
+chunking_strategy	ChunkingStrategy	FixedSizeChunking	The chunking strategy to use.
+
+
+Knowledge
+JSON Knowledge Base
+The JSONKnowledgeBase reads local JSON files, converts them into vector embeddings and loads them to a vector databse.
+​
+Usage
+We are using a local PgVector database for this example. Make sure it’s running
+knowledge_base.py
+
+Copy
+
+Ask AI
+from phi.knowledge.json import JSONKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+knowledge_base = JSONKnowledgeBase(
+    path="data/json",
+    # Table name: ai.json_documents
+    vector_db=PgVector(
+        table_name="json_documents",
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    ),
+)
+Then use the knowledge_base with an Agent:
+agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from knowledge_base import knowledge_base
+
+agent = Agent(
+    knowledge=knowledge_base,
+    search_knowledge=True,
+)
+agent.knowledge.load(recreate=False)
+
+agent.print_response("Ask me about something from the knowledge base")
+​
+Params
+Parameter	Type	Default	Description
+path	Union[str, Path]	-	Path to JSON files. Can point to a single JSON file or a directory of JSON files.
+vector_db	VectorDb	-	Vector Database for the Knowledge Base.
+reader	JSONReader	JSONReader()	A JSONReader that converts the JSON files into Documents for the vector database.
+num_documents	int	5	Number of documents to return on search.
+optimize_on	int	-	Number of documents to optimize the vector db on.
+chunking_strategy	ChunkingStrategy	FixedSizeChunking	The chunking strategy to use.
+
+
+Knowledge
+LlamaIndex Knowledge Base
+The LlamaIndexKnowledgeBase allows us to use a LlamaIndex retriever or vector store as a knowledge base.
+​
+Usage
+
+Copy
+
+Ask AI
+pip install llama-index-core llama-index-readers-file llama-index-embeddings-openai
+llamaindex_kb.py
+
+Copy
+
+Ask AI
+
+from pathlib import Path
+from shutil import rmtree
+
+import httpx
+from phi.agent import Agent
+from phi.knowledge.llamaindex import LlamaIndexKnowledgeBase
+from llama_index.core import (
+    SimpleDirectoryReader,
+    StorageContext,
+    VectorStoreIndex,
+)
+from llama_index.core.retrievers import VectorIndexRetriever
+from llama_index.core.node_parser import SentenceSplitter
+
+
+data_dir = Path(__file__).parent.parent.parent.joinpath("wip", "data", "paul_graham")
+if data_dir.is_dir():
+    rmtree(path=data_dir, ignore_errors=True)
+data_dir.mkdir(parents=True, exist_ok=True)
+
+url = "https://raw.githubusercontent.com/run-llama/llama_index/main/docs/docs/examples/data/paul_graham/paul_graham_essay.txt"
+file_path = data_dir.joinpath("paul_graham_essay.txt")
+response = httpx.get(url)
+if response.status_code == 200:
+    with open(file_path, "wb") as file:
+        file.write(response.content)
+    print(f"File downloaded and saved as {file_path}")
+else:
+    print("Failed to download the file")
+
+
+documents = SimpleDirectoryReader(str(data_dir)).load_data()
+
+splitter = SentenceSplitter(chunk_size=1024)
+
+nodes = splitter.get_nodes_from_documents(documents)
+
+storage_context = StorageContext.from_defaults()
+
+index = VectorStoreIndex(nodes=nodes, storage_context=storage_context)
+
+retriever = VectorIndexRetriever(index)
+
+# Create a knowledge base from the vector store
+knowledge_base = LlamaIndexKnowledgeBase(retriever=retriever)
+
+# Create an agent with the knowledge base
+agent = Agent(knowledge_base=knowledge_base, search_knowledge=True, debug_mode=True, show_tool_calls=True)
+
+# Use the agent to ask a question and print a response.
+agent.print_response("Explain what this text means: low end eats the high end", markdown=True)
+​
+Params
+Parameter	Type	Default	Description
+retriever	BaseRetriever	None	LlamaIndex retriever used for querying the knowledge base.
+loader	Optional[Callable]	None	Optional callable function to load documents into the knowledge base.
+
+
+Knowledge
+PDF Knowledge Base
+The PDFKnowledgeBase reads local PDF files, converts them into vector embeddings and loads them to a vector databse.
+​
+Usage
+We are using a local PgVector database for this example. Make sure it’s running
+
+Copy
+
+Ask AI
+pip install pypdf
+knowledge_base.py
+
+Copy
+
+Ask AI
+from phi.knowledge.pdf import PDFKnowledgeBase, PDFReader
+from phi.vectordb.pgvector import PgVector
+
+pdf_knowledge_base = PDFKnowledgeBase(
+    path="data/pdfs",
+    # Table name: ai.pdf_documents
+    vector_db=PgVector(
+        table_name="pdf_documents",
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    ),
+    reader=PDFReader(chunk=True),
+)
+Then use the knowledge_base with an Agent:
+agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from knowledge_base import knowledge_base
+
+agent = Agent(
+    knowledge=knowledge_base,
+    search_knowledge=True,
+)
+agent.knowledge.load(recreate=False)
+
+agent.print_response("Ask me about something from the knowledge base")
+​
+Params
+Parameter	Type	Default	Description
+path	Union[str, Path]	-	Path to PDF files. Can point to a single PDF file or a directory of PDF files.
+vector_db	VectorDb	-	Vector Database for the Knowledge Base. Example: PgVector
+reader	Union[PDFReader, PDFImageReader]	PDFReader()	A PDFReader that converts the PDFs into Documents for the vector database.
+num_documents	int	5	Number of documents to return on search.
+optimize_on	int	-	Number of documents to optimize the vector db on. For Example: Create an index for PgVector.
+chunking_strategy	ChunkingStrategy	FixedSizeChunking	The chunking strategy to use.
+
+
+Knowledge
+PDF URL Knowledge Base
+The PDFUrlKnowledgeBase reads PDFs from urls, converts them into vector embeddings and loads them to a vector database.
+​
+Usage
+We are using a local PgVector database for this example. Make sure it’s running
+
+Copy
+
+Ask AI
+pip install pypdf
+knowledge_base.py
+
+Copy
+
+Ask AI
+from phi.knowledge.pdf import PDFUrlKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+knowledge_base = PDFUrlKnowledgeBase(
+    urls=["pdf_url"],
+    # Table name: ai.pdf_documents
+    vector_db=PgVector(
+        table_name="pdf_documents",
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    ),
+)
+Then use the knowledge_base with an Agent:
+agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from knowledge_base import knowledge_base
+
+agent = Agent(
+    knowledge=knowledge_base,
+    search_knowledge=True,
+)
+agent.knowledge.load(recreate=False)
+
+agent.print_response("Ask me about something from the knowledge base")
+​
+Params
+Parameter	Type	Default	Description
+urls	List[str]	-	URLs for PDF files.
+reader	Union[PDFUrlReader, PDFUrlImageReader]	PDFUrlReader()	A PDFUrlReader that converts the PDFs into Documents for the vector database.
+vector_db	VectorDb	-	Vector Database for the Knowledge Base.
+num_documents	int	5	Number of documents to return on search.
+optimize_on	int	-	Number of documents to optimize the vector db on.
+chunking_strategy	ChunkingStrategy	FixedSizeChunking	The chunking strategy to use.
+
+
+
+Knowledge
+Text Knowledge Base
+The TextKnowledgeBase reads local txt files, converts them into vector embeddings and loads them to a vector databse.
+​
+Usage
+We are using a local PgVector database for this example. Make sure it’s running
+knowledge_base.py
+
+Copy
+
+Ask AI
+from phi.knowledge.text import TextKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+knowledge_base = TextKnowledgeBase(
+    path="data/txt_files",
+    # Table name: ai.text_documents
+    vector_db=PgVector(
+        table_name="text_documents",
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    ),
+)
+Then use the knowledge_base with an Agent:
+agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from knowledge_base import knowledge_base
+
+agent = Agent(
+    knowledge_base=knowledge_base,
+    search_knowledge=True,
+)
+agent.knowledge.load(recreate=False)
+
+agent.print_response("Ask me about something from the knowledge base")
+​
+Params
+Parameter	Type	Default	Description
+path	Union[str, Path]	-	Path to text files. Can point to a single txt file or a directory of txt files.
+formats	List[str]	[".txt"]	Formats accepted by this knowledge base.
+reader	TextReader	TextReader()	A TextReader that converts the text files into Documents for the vector database.
+vector_db	VectorDb	-	Vector Database for the Knowledge Base.
+num_documents	int	5	Number of documents to return on search.
+optimize_on	int	-	Number of documents to optimize the vector db on.
+chunking_strategy	ChunkingStrategy	FixedSizeChunking	The chunking strategy to use.
+
+
+Knowledge
+Website Knowledge Base
+The WebsiteKnowledgeBase reads websites, converts them into vector embeddings and loads them to a vector_db.
+​
+Usage
+We are using a local PgVector database for this example. Make sure it’s running
+
+Copy
+
+Ask AI
+pip install bs4
+knowledge_base.py
+
+Copy
+
+Ask AI
+from phi.knowledge.website import WebsiteKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+knowledge_base = WebsiteKnowledgeBase(
+    urls=["https://docs.phidata.com/introduction"],
+    # Number of links to follow from the seed URLs
+    max_links=10,
+    # Table name: ai.website_documents
+    vector_db=PgVector(
+        table_name="website_documents",
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+    ),
+)
+Then use the knowledge_base with an Agent:
+agent.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from knowledge_base import knowledge_base
+
+agent = Agent(
+    knowledge=knowledge_base,
+    search_knowledge=True,
+)
+agent.knowledge.load(recreate=False)
+
+agent.print_response("Ask me about something from the knowledge base")
+​
+Params
+Parameter	Type	Default	Description
+urls	List[str]	-	URLs to read
+reader	WebsiteReader	-	A WebsiteReader that reads the urls and converts them into Documents for the vector database.
+max_depth	int	3	Maximum depth to crawl.
+max_links	int	10	Number of links to crawl.
+vector_db	VectorDb	-	Vector Database for the Knowledge Base.
+num_documents	int	5	Number of documents to return on search.
+optimize_on	int	-	Number of documents to optimize the vector db on.
+chunking_strategy	ChunkingStrategy	FixedSizeChunking	The chunking strategy to use.
+
+
+
+Chunking
+Fixed Size Chunking
+Fixed size chunking is a method of splitting documents into smaller chunks of a specified size, with optional overlap between chunks. This is useful when you want to process large documents in smaller, manageable pieces.
+​
+Usage
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.document.chunking.fixed import FixedSizeChunking
+from phi.knowledge.pdf import PDFUrlKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+db_url = "postgresql+psycopg://ai:ai@localhost:5532/ai"
+
+knowledge_base = PDFUrlKnowledgeBase(
+    urls=["https://phi-public.s3.amazonaws.com/recipes/ThaiRecipes.pdf"],
+    vector_db=PgVector(table_name="recipes_fixed_size_chunking", db_url=db_url),
+    chunking_strategy=FixedSizeChunking(),
+)
+knowledge_base.load(recreate=False)  # Comment out after first run
+
+agent = Agent(
+    knowledge_base=knowledge_base,
+    search_knowledge=True,
+)
+
+agent.print_response("How to make Thai curry?", markdown=True)
+​
+Params
+Parameter	Type	Default	Description
+chunk_size	int	5000	The maximum size of each chunk.
+overlap	int	0	The number of characters to overlap between chunks.
+
+
+Chunking
+Agentic Chunking
+Agentic chunking is an intelligent method of splitting documents into smaller chunks by using an LLM to determine natural breakpoints in the text. Rather than splitting text at fixed character counts, it analyzes the content to find semantically meaningful boundaries like paragraph breaks and topic transitions.
+​
+Usage
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.document.chunking.agentic import AgenticChunking
+from phi.knowledge.pdf import PDFUrlKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+db_url = "postgresql+psycopg://ai:ai@localhost:5532/ai"
+
+knowledge_base = PDFUrlKnowledgeBase(
+    urls=["https://phi-public.s3.amazonaws.com/recipes/ThaiRecipes.pdf"],
+    vector_db=PgVector(table_name="recipes_agentic_chunking", db_url=db_url),
+    chunking_strategy=AgenticChunking(),
+)
+knowledge_base.load(recreate=False)  # Comment out after first run
+
+agent = Agent(
+    knowledge_base=knowledge_base,
+    search_knowledge=True,
+)
+
+agent.print_response("How to make Thai curry?", markdown=True)
+​
+Params
+Parameter	Type	Default	Description
+model	Model	OpenAIChat	The model to use for chunking.
+max_chunk_size	int	5000	The maximum size of each chunk.
+
+
+Chunking
+Semantic Chunking
+Semantic chunking is a method of splitting documents into smaller chunks by analyzing semantic similarity between text segments using embeddings. It uses the chonkie library to identify natural breakpoints where the semantic meaning changes significantly, based on a configurable similarity threshold. This helps preserve context and meaning better than fixed-size chunking by ensuring semantically related content stays together in the same chunk, while splitting occurs at meaningful topic transitions.
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.document.chunking.semantic import SemanticChunking
+from phi.knowledge.pdf import PDFUrlKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+db_url = "postgresql+psycopg://ai:ai@localhost:5532/ai"
+
+knowledge_base = PDFUrlKnowledgeBase(
+    urls=["https://phi-public.s3.amazonaws.com/recipes/ThaiRecipes.pdf"],
+    vector_db=PgVector(table_name="recipes_semantic_chunking", db_url=db_url),
+    chunking_strategy=SemanticChunking(),
+)
+knowledge_base.load(recreate=False)  # Comment out after first run
+
+agent = Agent(
+    knowledge_base=knowledge_base,
+    search_knowledge=True,
+)
+
+agent.print_response("How to make Thai curry?", markdown=True)
+
+​
+Params
+Parameter	Type	Default	Description
+embedder	Embedder	OpenAIEmbedder	The embedder to use for semantic chunking.
+chunk_size	int	5000	The maximum size of each chunk.
+similarity_threshold	float	0.5	The similarity threshold for determining chunk boundaries.
+
+
+Chunking
+Recursive Chunking
+Recursive chunking is a method of splitting documents into smaller chunks by recursively applying a chunking strategy. This is useful when you want to process large documents in smaller, manageable pieces.
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.document.chunking.recursive import RecursiveChunking
+from phi.knowledge.pdf import PDFUrlKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+db_url = "postgresql+psycopg://ai:ai@localhost:5532/ai"
+
+knowledge_base = PDFUrlKnowledgeBase(
+    urls=["https://phi-public.s3.amazonaws.com/recipes/ThaiRecipes.pdf"],
+    vector_db=PgVector(table_name="recipes_recursive_chunking", db_url=db_url),
+    chunking_strategy=RecursiveChunking(),
+)
+knowledge_base.load(recreate=False)  # Comment out after first run
+
+agent = Agent(
+    knowledge_base=knowledge_base,
+    search_knowledge=True,
+)
+
+agent.print_response("How to make Thai curry?", markdown=True)
+
+​
+Params
+Parameter	Type	Default	Description
+chunk_size	int	5000	The maximum size of each chunk.
+overlap	int	0	The number of characters to overlap between chunks.
+
+
+Chunking
+Document Chunking
+Document chunking is a method of splitting documents into smaller chunks based on document structure like paragraphs and sections. It analyzes natural document boundaries rather than splitting at fixed character counts. This is useful when you want to process large documents while preserving semantic meaning and context.
+​
+Usage
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.document.chunking.document import DocumentChunking
+from phi.knowledge.pdf import PDFUrlKnowledgeBase
+from phi.vectordb.pgvector import PgVector
+
+db_url = "postgresql+psycopg://ai:ai@localhost:5532/ai"
+
+knowledge_base = PDFUrlKnowledgeBase(
+    urls=["https://phi-public.s3.amazonaws.com/recipes/ThaiRecipes.pdf"],
+    vector_db=PgVector(table_name="recipes_document_chunking", db_url=db_url),
+    chunking_strategy=DocumentChunking(),
+)
+knowledge_base.load(recreate=False)  # Comment out after first run
+
+agent = Agent(
+    knowledge_base=knowledge_base,
+    search_knowledge=True,
+)
+
+agent.print_response("How to make Thai curry?", markdown=True)
+
+​
+Params
+Parameter	Type	Default	Description
+chunk_size	int	5000	The maximum size of each chunk.
+overlap	int	0	The number of characters to overlap between chunks.
+
+
+
+Storage
+Introduction
+Agents come with built-in memory but it only lasts while the session is active. To continue conversations across sessions, we store Agent sessions in a database like PostgreSQL.
+Storage is a necessary component when building user facing AI products as any production application will require users to be able to “continue” their conversation with the Agent.
+The general syntax for adding storage to an Agent looks like:
+storage.py
+
+Copy
+
+Ask AI
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.tools.duckduckgo import DuckDuckGo
+from phi.storage.agent.postgres import PgAgentStorage
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    storage=PgAgentStorage(table_name="agent_sessions", db_url="postgresql+psycopg://ai:ai@localhost:5532/ai"),
+    tools=[DuckDuckGo()],
+    show_tool_calls=True,
+    add_history_to_messages=True,
+)
+agent.print_response("How many people live in Canada?")
+agent.print_response("What is their national anthem called?")
+agent.print_response("Which country are we speaking about?")
+The following databases are supported as a storage backend:
+PostgreSQL
+Sqlite
+SingleStore
+DynamoDB
+MongoDB
+
+
+
+Storage
+Postgres Agent Storage
+Phidata supports using PostgreSQL as a storage backend for Agents using the PgAgentStorage class.
+​
+Usage
+​
+Run PgVector
+Install docker desktop and run PgVector on port 5532 using:
+
+Copy
+
+Ask AI
+docker run -d \
+  -e POSTGRES_DB=ai \
+  -e POSTGRES_USER=ai \
+  -e POSTGRES_PASSWORD=ai \
+  -e PGDATA=/var/lib/postgresql/data/pgdata \
+  -v pgvolume:/var/lib/postgresql/data \
+  -p 5532:5432 \
+  --name pgvector \
+  phidata/pgvector:16
+storage.py
+
+Copy
+
+Ask AI
+from phi.storage.agent.postgres import PgAgentStorage
+
+db_url = "postgresql+psycopg://ai:ai@localhost:5532/ai"
+
+# Create a storage backend using the Postgres database
+storage = PgAgentStorage(
+    # store sessions in the ai.sessions table
+    table_name="agent_sessions",
+    # db_url: Postgres database URL
+    db_url=db_url,
+)
+
+# Add storage to the Agent
+agent = Agent(storage=storage)
+​
+Params
+Parameter	Type	Default	Description
+table_name	str	-	Name of the table to be used.
+schema	Optional[str]	"ai"	Schema name, default is "ai".
+db_url	Optional[str]	None	Database URL, if provided.
+db_engine	Optional[Engine]	None	Database engine to be used.
+schema_version	int	1	Version of the schema, default is 1.
+auto_upgrade_schema	bool	False	If true, automatically upgrades the schema when necessary.
+
+
+
+Storage
+Sqlite Agent Storage
+Phidata supports using Sqlite as a storage backend for Agents using the SqlAgentStorage class.
+​
+Usage
+You need to provide either db_url, db_file or db_engine. The following example uses db_file.
+storage.py
+
+Copy
+
+Ask AI
+from phi.storage.agent.sqlite import SqlAgentStorage
+
+# Create a storage backend using the Sqlite database
+storage = SqlAgentStorage(
+    # store sessions in the ai.sessions table
+    table_name="agent_sessions",
+    # db_file: Sqlite database file
+    db_file="tmp/data.db",
+)
+
+# Add storage to the Agent
+agent = Agent(storage=storage)
+​
+Params
+Parameter	Type	Default	Description
+table_name	str	-	Name of the table to be used.
+schema	Optional[str]	"ai"	Schema name, default is "ai".
+db_url	Optional[str]	None	Database URL, if provided.
+db_engine	Optional[Engine]	None	Database engine to be used.
+schema_version	int	1	Version of the schema, default is 1.
+auto_upgrade_schema	bool	False	If true, automatically upgrades the schema when necessary.
+
+
+
+Embeddings
+Gemini Embedder
+The GeminiEmbedder class is used to embed text data into vectors using the Gemini API. You can get one from here.
+​
+Usage
+cookbook/embedders/gemini_embedder.py
+
+Copy
+
+Ask AI
+from phi.agent import AgentKnowledge
+from phi.vectordb.pgvector import PgVector
+from phi.embedder.google import GeminiEmbedder
+
+embeddings = GeminiEmbedder().get_embedding("The quick brown fox jumps over the lazy dog.")
+
+# Print the embeddings and their dimensions
+print(f"Embeddings: {embeddings[:5]}")
+print(f"Dimensions: {len(embeddings)}")
+
+# Example usage:
+knowledge_base = AgentKnowledge(
+    vector_db=PgVector(
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+        table_name="gemini_embeddings",
+        embedder=GeminiEmbedder(),
+    ),
+    num_documents=2,
+)
+​
+Params
+Parameter	Type	Default	Description
+dimensions	int	768	The dimensionality of the generated embeddings
+model	str	models/text-embedding-004	The name of the Gemini model to use
+task_type	str	-	The type of task for which embeddings are being generated
+title	str	-	Optional title for the embedding task
+api_key	str	-	The API key used for authenticating requests.
+request_params	Optional[Dict[str, Any]]	-	Optional dictionary of parameters for the embedding request
+client_params	Optional[Dict[str, Any]]	-	Optional dictionary of parameters for the Gemini client
+gemini_client	Optional[Client]	-	Optional pre-configured Gemini client instance
+
+
+
+Embeddings
+Mistral Embedder
+The MistralEmbedder class is used to embed text data into vectors using the Mistral API. Get your key from here.
+​
+Usage
+cookbook/embedders/mistral_embedder.py
+
+Copy
+
+Ask AI
+from phi.agent import AgentKnowledge
+from phi.vectordb.pgvector import PgVector
+from phi.embedder.mistral import MistralEmbedder
+
+embeddings = MistralEmbedder().get_embedding("The quick brown fox jumps over the lazy dog.")
+
+# Print the embeddings and their dimensions
+print(f"Embeddings: {embeddings[:5]}")
+print(f"Dimensions: {len(embeddings)}")
+
+# Example usage:
+knowledge_base = AgentKnowledge(
+    vector_db=PgVector(
+        db_url="postgresql+psycopg://ai:ai@localhost:5532/ai",
+        table_name="mistral_embeddings",
+        embedder=MistralEmbedder(),
+    ),
+    num_documents=2,
+)
+​
+Params
+Parameter	Type	Default	Description
+model	str	"mistral-embed"	The name of the model used for generating embeddings.
+dimensions	int	1024	The dimensionality of the embeddings generated by the model.
+request_params	Optional[Dict[str, Any]]	-	Additional parameters to include in the API request. Optional.
+api_key	str	-	The API key used for authenticating requests.
+endpoint	str	-	The endpoint URL for the API requests.
+max_retries	Optional[int]	-	The maximum number of retries for API requests. Optional.
+timeout	Optional[int]	-	The timeout duration for API requests. Optional.
+client_params	Optional[Dict[str, Any]]	-	Additional parameters for configuring the API client. Optional.
+mistral_client	Optional[MistralClient]	-	An instance of the MistralClient to use for making API requests. Optional.
+
+
+
+Workflows
+Introduction
+Workflows are deterministic, stateful, multi-agent pipelines that power many of our production use cases. They are incredibly powerful and offer the following benefits:
+Control and Flexibility: You have full control over the multi-agent process, how the input is processed, which agents are used and in what order.
+Built-in Memory: You can store state and cache results in a database at any time, meaning your agents can re-use results from previous steps.
+Defined as a python class: You do not need to learn a new framework, its just python.
+How to build a workflow:
+Define your workflow as a class by inheriting from the Workflow class
+Add one or more agents to the workflow
+Implement your logic in the run() method
+Cache results in the session_state as needed
+Run the workflow using the .run() method
+​
+Example: Blog Post Generator
+Let’s create a blog post generator that can search the web, read the top links and write a blog post for us. We’ll cache intermediate results in the database to improve performance.
+​
+Create the Workflow
+Create a file blog_post_generator.py
+blog_post_generator.py
+
+Copy
+
+Ask AI
+import json
+from typing import Optional, Iterator
+
+from pydantic import BaseModel, Field
+
+from phi.agent import Agent
+from phi.workflow import Workflow, RunResponse, RunEvent
+from phi.storage.workflow.sqlite import SqlWorkflowStorage
+from phi.tools.duckduckgo import DuckDuckGo
+from phi.utils.pprint import pprint_run_response
+from phi.utils.log import logger
+
+
+class NewsArticle(BaseModel):
+    title: str = Field(..., description="Title of the article.")
+    url: str = Field(..., description="Link to the article.")
+    summary: Optional[str] = Field(..., description="Summary of the article if available.")
+
+
+class SearchResults(BaseModel):
+    articles: list[NewsArticle]
+
+
+class BlogPostGenerator(Workflow):
+    searcher: Agent = Agent(
+        tools=[DuckDuckGo()],
+        instructions=["Given a topic, search for 20 articles and return the 5 most relevant articles."],
+        response_model=SearchResults,
+    )
+
+    writer: Agent = Agent(
+        instructions=[
+            "You will be provided with a topic and a list of top articles on that topic.",
+            "Carefully read each article and generate a New York Times worthy blog post on that topic.",
+            "Break the blog post into sections and provide key takeaways at the end.",
+            "Make sure the title is catchy and engaging.",
+            "Always provide sources, do not make up information or sources.",
+        ],
+    )
+
+    def run(self, topic: str, use_cache: bool = True) -> Iterator[RunResponse]:
+        logger.info(f"Generating a blog post on: {topic}")
+
+        # Use the cached blog post if use_cache is True
+        if use_cache and "blog_posts" in self.session_state:
+            logger.info("Checking if cached blog post exists")
+            for cached_blog_post in self.session_state["blog_posts"]:
+                if cached_blog_post["topic"] == topic:
+                    logger.info("Found cached blog post")
+                    yield RunResponse(
+                        run_id=self.run_id,
+                        event=RunEvent.workflow_completed,
+                        content=cached_blog_post["blog_post"],
+                    )
+                    return
+
+        # Step 1: Search the web for articles on the topic
+        num_tries = 0
+        search_results: Optional[SearchResults] = None
+        # Run until we get a valid search results
+        while search_results is None and num_tries < 3:
+            try:
+                num_tries += 1
+                searcher_response: RunResponse = self.searcher.run(topic)
+                if (
+                    searcher_response
+                    and searcher_response.content
+                    and isinstance(searcher_response.content, SearchResults)
+                ):
+                    logger.info(f"Searcher found {len(searcher_response.content.articles)} articles.")
+                    search_results = searcher_response.content
+                else:
+                    logger.warning("Searcher response invalid, trying again...")
+            except Exception as e:
+                logger.warning(f"Error running searcher: {e}")
+
+        # If no search_results are found for the topic, end the workflow
+        if search_results is None or len(search_results.articles) == 0:
+            yield RunResponse(
+                run_id=self.run_id,
+                event=RunEvent.workflow_completed,
+                content=f"Sorry, could not find any articles on the topic: {topic}",
+            )
+            return
+
+        # Step 2: Write a blog post
+        logger.info("Writing blog post")
+        # Prepare the input for the writer
+        writer_input = {
+            "topic": topic,
+            "articles": [v.model_dump() for v in search_results.articles],
+        }
+        # Run the writer and yield the response
+        yield from self.writer.run(json.dumps(writer_input, indent=4), stream=True)
+
+        # Save the blog post in the session state for future runs
+        if "blog_posts" not in self.session_state:
+            self.session_state["blog_posts"] = []
+        self.session_state["blog_posts"].append({"topic": topic, "blog_post": self.writer.run_response.content})
+
+
+# The topic to generate a blog post on
+topic = "US Elections 2024"
+
+# Create the workflow
+generate_blog_post = BlogPostGenerator(
+    session_id=f"generate-blog-post-on-{topic}",
+    storage=SqlWorkflowStorage(
+        table_name="generate_blog_post_workflows",
+        db_file="tmp/workflows.db",
+    ),
+)
+
+# Run workflow
+blog_post: Iterator[RunResponse] = generate_blog_post.run(topic=topic, use_cache=True)
+
+# Print the response
+pprint_run_response(blog_post, markdown=True)
+​
+Run the workflow
+Install libraries
+
+Copy
+
+Ask AI
+pip install phidata openai duckduckgo-search sqlalchemy phidata
+Run the workflow
+
+Copy
+
+Ask AI
+python blog_post_generator.py
+Now the results are cached in the database and can be re-used for future runs. Run the workflow again to view the cached results.
+
+Copy
+
+Ask AI
+python blog_post_generator.py
+
+
+
+Workflows
+Session State
+Use the session_state to cache intermediate results in a database.
+
+All Workflows come with a session_state dictionary that you can use to cache intermediate results. Provide your workflows with storage and a session_id to enable caching.
+For example, you can use the SqlWorkflowStorage to cache results in a Sqlite database.
+
+Copy
+
+Ask AI
+# Create the workflow
+generate_blog_post = BlogPostGenerator(
+    session_id="my-session-id",
+    storage=SqlWorkflowStorage(
+        table_name="generate_blog_post_workflows",
+        db_file="tmp/workflows.db",
+    ),
+)
+Then in the run() method, you can read from and add to the session_state as needed.
+
+Copy
+
+Ask AI
+
+class BlogPostGenerator(Workflow):
+    # ... agents
+    def run(self, topic: str, use_cache: bool = True) -> Iterator[RunResponse]:
+        # Read from the session state cache
+        if use_cache and "blog_posts" in self.session_state:
+            logger.info("Checking if cached blog post exists")
+            for cached_blog_post in self.session_state["blog_posts"]:
+                if cached_blog_post["topic"] == topic:
+                    logger.info("Found cached blog post")
+                    yield RunResponse(
+                        run_id=self.run_id,
+                        event=RunEvent.workflow_completed,
+                        content=cached_blog_post["blog_post"],
+                    )
+                    return
+
+        # ... generate the blog post
+
+        # Save to session state for future runs
+        if "blog_posts" not in self.session_state:
+            self.session_state["blog_posts"] = []
+        self.session_state["blog_posts"].append({"topic": topic, "blog_post": self.writer.run_response.content})
+When the workflow starts, the session_state for that particular session_id is read from the database and when the workflow ends, the session_state is stored in the database.
+You can always call self.write_to_storage() to save the session_state to the database at any time. Incase you need to abort the workflow but want to store the intermediate results.
+
+
+
+Workflows
+Streaming
+Workflows are all about control and flexibility. You have full control over the multi-agent process, how the input is processed, which agents are used and in what order.
+You also have full control over how the output is streamed.
+​
+Streaming
+To stream the output, yield an Iterator[RunResponse] from the run() method of your workflow.
+news_report_generator.py
+
+Copy
+
+Ask AI
+# Define the workflow
+class GenerateNewsReport(Workflow):
+    agent_1: Agent = ...
+
+    agent_2: Agent = ...
+
+    agent_3: Agent = ...
+
+    def run(self, ...) -> Iterator[RunResponse]:
+        # Run agents and gather the response
+        # These can be batch responses, you can also stream intermediate results if you want
+        final_agent_input = ...
+
+        # Generate the final response from the writer agent
+        agent_3_response_stream: Iterator[RunResponse] = self.agent_3.run(final_agent_input, stream=True)
+
+        # Yield the response
+        yield agent_3_response_stream
+
+
+# Instantiate the workflow
+generate_news_report = GenerateNewsReport()
+
+# Run workflow and get the response as an iterator of RunResponse objects
+report_stream: Iterator[RunResponse] = generate_news_report.run(...)
+
+# Print the response
+pprint_run_response(report_stream, markdown=True)
+​
+Batch
+Simply return a RunResponse object from the run() method of your workflow to return a single output.
+news_report_generator.py
+
+Copy
+
+Ask AI
+# Define the workflow
+class GenerateNewsReport(Workflow):
+    agent_1: Agent = ...
+
+    agent_2: Agent = ...
+
+    agent_3: Agent = ...
+
+    def run(self, ...) -> RunResponse:
+        # Run agents and gather the response
+        final_agent_input = ...
+
+        # Generate the final response from the writer agent
+        agent_3_response: RunResponse = self.agent_3.run(final_agent_input)
+
+        # Return the response
+        return agent_3_response
+
+
+# Instantiate the workflow
+generate_news_report = GenerateNewsReport()
+
+# Run workflow and get the response as a RunResponse object
+report: RunResponse = generate_news_report.run(...)
+
+# Print the response
+pprint_run_response(report, markdown=True)
+
+
+
+How To
+Install & Upgrade
+​
+Install phidata
+We recommend installing phidata using pip in a python virtual environment
+1
+Create a virtual environment
+
+Open the Terminal and create a python virtual environment.
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+python3 -m venv ~/.venvs/aienv
+source ~/.venvs/aienv/bin/activate
+2
+Install phidata
+
+Install the latest version of phidata
+
+Mac
+
+Windows
+
+Copy
+
+Ask AI
+pip install -U phidata
+If you encounter errors, try updating pip using python -m pip install --upgrade pip
+​
+Upgrade phidata
+To upgrade phidata, run this inside your virtual environment
+
+Copy
+
+Ask AI
+pip install -U phidata --no-cache-dir
+
+
+
+Upgrade to v2.5.0
+This guide will help you migrate your code to v2.5.0
+​
+Key Changes
+Constructor: Assistant() -> Agent()
+LLM/Model: llm -> model
+Knowledge Base: knowledge_base -> knowledge
+RunResponse: Pydantic model for string response
+Structured Output: Changes in how structured output is handled
+​
+Detailed Migration Steps
+​
+1. Update Import Statements
+
+Copy
+
+Ask AI
+# Version < 2.5.0
+from phi.assistant import Assistant
+from phi.llm.openai import OpenAIChat
+from phi.storage.assistant.postgres import PgAssistantStorage
+
+# Version >= 2.5.0
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+from phi.storage.agent.postgres import PgAgentStorage
+​
+2. Update Arguments
+Replace llm with model and model with id.
+
+Copy
+
+Ask AI
+# Version < 2.5.0
+from phi.assistant import Assistant
+from phi.llm.openai import OpenAIChat
+
+assistant = Assistant(
+    llm=OpenAIChat(model="gpt-4o"),
+)
+
+# Version >= 2.5.0
+from phi.agent import Agent
+from phi.model.openai import OpenAIChat
+
+agent = Agent(
+    # Note: 'llm' is now 'model' and 'model' is now 'id'
+    model=OpenAIChat(id="gpt-4o"),
+)
+​
+3. Update Knowledge Base
+Replace knowledge_base with knowledge.
+
+Copy
+
+Ask AI
+# Version < 2.5.0
+from phi.assistant import Assistant
+from phi.storage.assistant.postgres import PgAssistantStorage
+from phi.knowledge.pdf import PDFUrlKnowledgeBase
+from phi.vectordb.pgvector import PgVector2
+from phi.llm.openai import OpenAIChat
+
+db_url = "postgresql+psycopg://ai:ai@localhost:5532/ai"
+
+knowledge_base = PDFUrlKnowledgeBase(
+    urls=["https://phi-public.s3.amazonaws.com/recipes/ThaiRecipes.pdf"],
+    vector_db=PgVector2(collection="recipes", db_url=db_url),
+)
+
+# Comment out after first run
+knowledge_base.load()
+
+storage = PgAssistantStorage(table_name="pdf_assistant", db_url=db_url)
+
+assistant = Assistant(
+    llm=OpenAIChat(model="gpt-4o"),
+    knowledge_base=knowledge_base,
+    search_knowledge=True, # enables agent to search knowledge base
+    storage=storage,
+)
+
+res = assistant.run("What is the recipe for chicken curry?")
+
+
+# Version >= 2.5.0
+from phi.agent import Agent, RunResponse
+from phi.storage.agent.postgres import PgAgentStorage
+from phi.knowledge.pdf import PDFUrlKnowledgeBase
+from phi.vectordb.pgvector import PgVector, SearchType
+from phi.model.openai import OpenAIChat
+
+db_url = "postgresql+psycopg://ai:ai@localhost:5532/ai"
+
+knowledge_base = PDFUrlKnowledgeBase(
+    urls=["https://phi-public.s3.amazonaws.com/recipes/ThaiRecipes.pdf"],
+    vector_db=PgVector(table_name="recipes", db_url=db_url, search_type=SearchType.hybrid),
+)
+
+# Comment out after first run
+knowledge_base.load()
+
+storage = PgAgentStorage(table_name="pdf_agent", db_url=db_url)
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    knowledge=knowledge_base,
+    storage=storage,
+)
+
+response: RunResponse = agent.run("What is the recipe for chicken curry?")
+res = response.content
+​
+4. Output model response as a string
+
+Copy
+
+Ask AI
+# Version < 2.5.0
+from phi.assistant import Assistant
+from phi.llm.openai import OpenAIChat
+
+assistant = Assistant(
+    llm=OpenAIChat(model="gpt-4o"),
+)
+
+res = assistant.run("What is the recipe for chicken curry?")
+
+# Version >= 2.5.0
+from phi.agent import Agent, RunResponse
+from phi.model.openai import OpenAIChat
+
+agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+)
+
+response: RunResponse = agent.run("What is the recipe for chicken curry?")
+res = response.content
+​
+5. Handle structured outputs
+Replace output_model with response_model.
+If you are using OpenAI models, you can set structured_outputs=True to get a structured output.
+
+Copy
+
+Ask AI
+# Version < 2.5.0
+from typing import List
+from pydantic import BaseModel, Field
+from rich.pretty import pprint
+from phi.assistant import Assistant
+from phi.llm.openai import OpenAIChat
+
+
+class MovieScript(BaseModel):
+    setting: str = Field(..., description="Provide a nice setting for a blockbuster movie.")
+    ending: str = Field(..., description="Ending of the movie. If not available, provide a happy ending.")
+    genre: str = Field(
+        ..., description="Genre of the movie. If not available, select action, thriller or romantic comedy."
+    )
+    name: str = Field(..., description="Give a name to this movie")
+    characters: List[str] = Field(..., description="Name of characters for this movie.")
+    storyline: str = Field(..., description="3 sentence storyline for the movie. Make it exciting!")
+
+
+movie_assistant = Assistant(
+    llm=OpenAIChat(model="gpt-4-turbo-preview"),
+    description="You help people write movie ideas.",
+    output_model=MovieScript,
+)
+
+pprint(movie_assistant.run("New York"))
+
+# Version >= 2.5.0
+from typing import List
+from rich.pretty import pprint
+from pydantic import BaseModel, Field
+from phi.agent import Agent, RunResponse
+from phi.model.openai import OpenAIChat
+
+
+class MovieScript(BaseModel):
+    setting: str = Field(..., description="Provide a nice setting for a blockbuster movie.")
+    ending: str = Field(..., description="Ending of the movie. If not available, provide a happy ending.")
+    genre: str = Field(
+        ..., description="Genre of the movie. If not available, select action, thriller or romantic comedy."
+    )
+    name: str = Field(..., description="Give a name to this movie")
+    characters: List[str] = Field(..., description="Name of characters for this movie.")
+    storyline: str = Field(..., description="3 sentence storyline for the movie. Make it exciting!")
+
+
+# Agent that uses JSON mode
+json_mode_agent = Agent(
+    model=OpenAIChat(id="gpt-4o"),
+    description="You write movie scripts.",
+    response_model=MovieScript,
+)
+
+# Print the response
+json_mode_agent.print_response("New York")
+
+# Get the response in a variable
+json_mode_response: RunResponse = json_mode_agent.run("New York")
+pprint(json_mode_response.content)
+
+
+# Agent that uses structured outputs
+# Note: `structured_output` only works with OpenAI models
+structured_output_agent = Agent(
+    model=OpenAIChat(id="gpt-4o-2024-08-06"),
+    description="You write movie scripts.",
+    response_model=MovieScript,
+    structured_outputs=True,
+)
+
+# Print the response
+structured_output_agent.print_response("New York")
+
+# Get the response in a variable
+structured_output_response: RunResponse = structured_output_agent.run("New York")
+print(structured_output_response.content)
+
